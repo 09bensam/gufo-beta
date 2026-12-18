@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gufo Trader</title>
+  <meta name="description" content="The Groovy Gufo. A private, paper-only prototype. No real trading.">
+  <meta name="theme-color" content="#1E1433">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Gufo Trader">
+  <meta name="application-name" content="Gufo Trader">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="referrer" content="no-referrer">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preload" as="image" href="img/gufo.png">
+</head>
+<body>
+
+  <!-- Icon set (inline, no network) -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9v10.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V9"/></symbol>
+    <symbol id="i-bars" viewBox="0 0 24 24"><path d="M5 20v-8"/><path d="M12 20V5"/><path d="M19 20v-5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6v.01"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11"/><path d="M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-checklist" viewBox="0 0 24 24"><path d="M15.5 4.5h1A2.5 2.5 0 0 1 19 7v11.5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18.5V7a2.5 2.5 0 0 1 2.5-2.5h1"/><rect x="8.5" y="2.75" width="7" height="3.5" rx="1.25"/><path d="M8.5 13.5l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 9.5L12 4l9 5.5"/><path d="M5.5 10v7.5"/><path d="M10 10v7.5"/><path d="M14 10v7.5"/><path d="M18.5 10v7.5"/><path d="M3 20.5h18"/></symbol>
+    <symbol id="i-live" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M8.5 15.5a5 5 0 0 1 0-7"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M5.6 18.4a9 9 0 0 1 0-12.8"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></symbol>
+    <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 3h12"/><path d="M6 21h12"/><path d="M7.5 3v2.5a4.5 4.5 0 0 0 9 0V3"/><path d="M7.5 21v-2.5a4.5 4.5 0 0 1 9 0V21"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 4.2L2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4"/><path d="M12 16.8v.01"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h15"/><path d="M15 4l4 4-4 4"/><path d="M20 16H5"/><path d="M9 12l-4 4 4 4"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4"/><path d="M10.4 12.6L20 3"/><path d="M15.5 7.5l3 3"/><path d="M17.8 5.2l2.2 2.2"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.2 17.5a9 9 0 1 1 15.6 0"/><path d="M12 13.5l4.5-4.5"/><circle cx="12" cy="13.5" r="1.5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2"/><path d="M14 14h3v3"/><path d="M20.5 14v.01"/><path d="M14 20.5h.01"/><path d="M17.5 20.5h3v-3"/></symbol>
+    <symbol id="i-dollar" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M16.5 7.5c-.8-1.3-2.4-2-4.5-2-2.6 0-4.5 1.3-4.5 3.2 0 4.6 9.5 2.4 9.5 7 0 1.9-2 3.3-5 3.3-2.3 0-4-.8-5-2.3"/></symbol>
+  </svg>
+
+  <div class="shell" id="shell">
+
+    <header class="topbar" id="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <button class="back" id="back" type="button" hidden>
+            <svg class="i" aria-hidden="true"><use href="#i-back"/></svg><span>Back</span>
+          </button>
+          <!-- Gufo Trader (beta) shows no logo here, just the BETA pill at the right (Sam, 2026-12-15, Build 54: "get rid of
+               the Gufo Trader on the top left-hand corner"); Gufo and Gufo Lab keep it. -->
+          <div class="wordmark not-beta" id="wordmark" hidden>
+            <img src="img/gufo.png" alt="" class="wordmark-owl">
+            <span class="wordmark-text">Gufo</span>
+            <span class="lab-pill lab-only">Lab</span>
+          </div>
+          <!-- Gufo Trader (beta), Build 56 (Sam, DECISIONS 2026-12-16 10:21): "Invite page", the owner's button at the top
+               left of the FIRST slide, for Sam's own code only (app.js invitePageShown); it opens #sheet-invite. -->
+          <button class="invite-page-btn beta-only" id="invite-page" type="button" hidden>
+            <svg class="i" aria-hidden="true"><use href="#i-qr"/></svg><span>Invite page</span>
+          </button>
+        </div>
+        <div class="steps" id="steps" role="progressbar" aria-label="Setup progress" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" hidden>
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div class="topbar-right">
+          <!-- Gufo Trader (beta) reads BETA (Sam, 2026-12-14, Build 36); Gufo and Gufo Lab keep PROTOTYPE. -->
+          <span class="proto-pill"><span class="not-beta">Prototype</span><span class="beta-only">Beta</span></span>
+        </div>
+      </div>
+    </header>
+
+    <main class="scroller" id="scroller">
+
+      <!-- 1. Welcome -->
+      <section class="screen screen--welcome" data-screen="welcome" hidden>
+        <div class="hero">
+          <img class="owl owl--hero" src="img/gufo.png" alt="The Gufo, a rainbow crayon owl, winking">
+        </div>
+        <!-- Gufo Trader (beta) says "Trade With The Gufo" (Sam, 2026-12-14, Build 37; capital T on "The" from Build 39,
+             capital W on "With" from Build 40); Gufo and Gufo Lab keep "The Groovy Gufo". -->
+        <h1 class="title" data-focus tabindex="-1"><span class="not-beta">The Groovy Gufo</span><span class="beta-only">Trade With The Gufo</span></h1>
+        <p class="eyebrow"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Private prototype</p>
+        <p class="eyebrow-note">Invite only</p>
+        <form class="invite" id="invite-form" novalidate autocomplete="off">
+          <label class="sr-only" for="invite-code">Invite code</label>
+          <input class="field" id="invite-code" name="invite" type="text" placeholder="Invite code"
+                 autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"
+                 enterkeyhint="go" maxlength="32" aria-describedby="invite-error">
+          <p class="field-error" id="invite-error" role="alert" hidden>Enter your invite code to continue.</p>
+          <button class="btn btn--primary" type="submit">
+            <span class="spinner" aria-hidden="true" hidden></span>
+            <span data-busy-label="idle">Let&rsquo;s go</span>
+            <span data-busy-label="busy" hidden>Checking&hellip;</span>
+          </button>
+          <p class="fineprint">Use the invite code you were sent.</p>
+        </form>
+      </section>
+
+      <!-- 2. How the Gufo works -->
+      <section class="screen screen--how" data-screen="how" hidden>
+        <div class="stage">
+          <div class="slot" data-slot="how"></div>
+        </div>
+        <div class="actions">
+          <button class="btn btn--primary" type="button" data-go="connect">Sounds good</button>
+        </div>
+      </section>
+
+      <!-- Gufo Beta only (config.js channel 'beta', GG-26; redone in Build 30 and split in Build 31, Sam 2026-12-14): six
+           setup steps between How and the app. 1 an Alpaca account (signup), 2 full buying power (margin), 3 link it
+           read-only (the Connect screen below), 4 the trading engine's own key page (engine), 5 trade alerts (alerts),
+           6 All set (done).
+           Steps 1 and 2 open Alpaca's own site in a new tab; the phone remembers only that a link was opened and what she
+           said she did ({account: 1, ...}, app.js SETUP_KEY), never anything key-like. NO key form and no key field,
+           anywhere: API keys never pass through, get typed into or get stored by the Gufo. data-beta-show: start (link
+           not opened yet) or opened. Gufo and Gufo Lab never route here. -->
+
+      <!-- Gufo Beta, the Overview (Build 35, Sam 2026-12-14: "present this, or a version of it, at the very outset of the
+           flow"): between How and step 1, the same checklist as All set (app.js paintChecklist), each item To do or Done.
+           No step number of its own: the steps still count 1 to 6. "Let's start" opens the first unfinished step (step 1
+           when nothing is done). Home's "See the setup steps" opens it too. Build 40: each done row and the first
+           unfinished row open their step; later rows are dimmed and can't be tapped (app.js paintChecklist). -->
+      <section class="screen screen--done screen--overview beta-only" data-screen="overview" hidden>
+        <div class="stage">
+        <p class="beta-count">Overview</p>
+        <div class="hero hero--small">
+          <img class="owl owl--done" src="img/gufo.png" alt="">
+        </div>
+        <h1 class="h1 center" data-focus tabindex="-1">Here&rsquo;s how setup works</h1>
+        <p class="lead center">Five quick steps. Most take a minute.</p>
+        <div class="card setup-checklist-card">
+          <ul class="setup-checklist" role="list" data-setup-checklist aria-label="Setup steps"></ul>
+          <p class="setup-checklist-note">Trading starts the next market day after the engine has your keys.</p>
+        </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn--primary" type="button" id="beta-overview-start"><span data-overview-show="start">Let&rsquo;s start</span><span data-overview-show="resume" hidden>Pick up where you left off</span><span data-overview-show="done" hidden>See the steps</span></button>
+        </div>
+      </section>
+
+      <section class="screen beta-step beta-only" data-screen="signup" hidden>
+        <p class="beta-count"><span class="beta-dots" aria-hidden="true"><i class="is-current"></i><i></i><i></i><i></i><i></i><i></i></span>Step 1 of 6</p>
+        <h1 class="h1" data-focus tabindex="-1">Create your free Alpaca account</h1>
+        <p class="lead">Alpaca is the online broker the Gufo trades through. Its paper accounts use practice money, and they&rsquo;re free.</p>
+        <div class="stage">
+          <div class="beta-box">
+            <ol class="connect-steps-list" role="list">
+              <li><span class="step-num" aria-hidden="true">1</span><p>Tap <b>Sign up on Alpaca</b> below and make your account.</p></li>
+              <li><span class="step-num" aria-hidden="true">2</span><p>Check your email and tap Alpaca&rsquo;s <b>verify</b> link.</p></li>
+              <li><span class="step-num" aria-hidden="true">3</span><p>Tap <b>Take me to login</b> and log in.</p></li>
+            </ol>
+            <p class="beta-box-note beta-box-note--safe"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><span>You&rsquo;ll see &lsquo;You are on Paper Trading&rsquo;. Ignore &lsquo;Open Live Account&rsquo; and &lsquo;Apply Now&rsquo;. $100,000 of practice money is normal.</span></p>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="btn btn--primary btn--tall" data-beta-link="signup" data-beta-show="start"
+             href="https://app.alpaca.markets/signup" target="_blank" rel="noopener noreferrer">
+            <svg class="i" aria-hidden="true"><use href="#i-out"/></svg>
+            <span>Sign up on Alpaca</span><span class="sr-only"> (opens Alpaca in a new tab)</span>
+          </a>
+          <button class="btn btn--primary" type="button" data-beta-next data-beta-done="account" data-beta-show="opened" hidden>I&rsquo;m in &rarr;</button>
+          <a class="text-link" data-beta-link="signup" data-beta-show="opened" hidden
+             href="https://app.alpaca.markets/signup" target="_blank" rel="noopener noreferrer">
+            <span class="text-link-em">Open Alpaca again</span><span class="sr-only"> (opens in a new tab)</span>
+          </a>
+          <button class="text-link text-link--button" type="button" data-beta-next data-beta-done="account" data-beta-show="start">
+            <span class="text-link-muted">Already have an account?</span> <span class="text-link-em">Skip ahead</span>
+          </button>
+          <p class="fineprint">Opens Alpaca&rsquo;s own site. The Gufo never sees your password.</p>
+          <!-- Build 61, Android only (.android-only): from the installed app, Alpaca opens in a Chrome Custom Tab, where
+               Alpaca's Cloudflare check can fail (Josh, "Error Code: 600010"); Chrome itself gets through. One quiet line,
+               naming the button she will see: Skip ahead before Alpaca was opened, I'm in after. -->
+          <p class="fineprint android-only" data-beta-show="start">If Alpaca says it can&rsquo;t verify you, tap <b>&#8942;</b> (top right) &rarr; <b>Open in Chrome</b> and sign up there, then come back and tap <b>Skip ahead</b>.</p>
+          <p class="fineprint android-only" data-beta-show="opened" hidden>If Alpaca says it can&rsquo;t verify you, tap <b>&#8942;</b> (top right) &rarr; <b>Open in Chrome</b> and sign up there, then come back and tap <b>I&rsquo;m in</b>.</p>
+        </div>
+      </section>
+
+      <!-- Step 2's path is the one Sam walked on his phone (docs/beta-walkthrough-notes.md): new paper accounts often
+           start at 2x even when Alpaca's box looks like 4, so it always says: choose 4 and Confirm anyway.
+           Build 40 (Sam, 2026-12-14: step 1's "Open Alpaca again" signed him straight in, step 2's showed the login page):
+           step 2's links open Alpaca's home, https://app.alpaca.markets/, not /account/login. In Alpaca's web app,
+           /account/login always draws the sign-in form, even with a session; /signup (step 1) and / both go to the
+           dashboard when she's signed in, and / sends her to sign in (then back to the dashboard) when she isn't. -->
+      <section class="screen beta-step beta-only" data-screen="margin" hidden>
+        <p class="beta-count"><span class="beta-dots" aria-hidden="true"><i class="is-done"></i><i class="is-current"></i><i></i><i></i><i></i><i></i></span>Step 2 of 6</p>
+        <h1 class="h1" data-focus tabindex="-1">Turn on full buying power (4&times;)</h1>
+        <!-- Build 44 (Sam, 2026-12-15: reassure people the 4x isn't giant trades): this line's words live in ONE place,
+             app.js STEP2_RISK_COPY, which fills it when the app starts. -->
+        <p class="lead" data-step2-risk-copy></p>
+        <div class="stage">
+          <div class="beta-box">
+            <ol class="connect-steps-list" role="list">
+              <li><span class="step-num" aria-hidden="true">1</span><p>In Alpaca, tap the small grey <b>&equiv;</b> button left of the search box.</p></li>
+              <li><span class="step-num" aria-hidden="true">2</span><p>Tap <b>Account</b> to open it, then <b>Configure</b>.</p></li>
+              <li><span class="step-num" aria-hidden="true">3</span><p>Tap <b>Max Margin Multiplier</b>, choose <b>4</b>, then <b>Confirm</b>.</p></li>
+            </ol>
+            <p class="beta-box-note beta-box-note--warn"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span>Even if it already looks like 4 (or says &lsquo;from 4 to 4&rsquo;), choose 4 and Confirm anyway: new accounts often start at 2&times;.</span></p>
+            <p class="beta-box-note beta-box-note--safe"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Check: <b>&equiv;</b> &rarr; <b>Account</b> &rarr; <b>Balances</b>. Buying power should be about 4&times; your account value ($400,000 on $100,000).</span></p>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="btn btn--primary btn--tall" data-beta-link="margin" data-beta-show="start"
+             href="https://app.alpaca.markets/" target="_blank" rel="noopener noreferrer">
+            <svg class="i" aria-hidden="true"><use href="#i-out"/></svg>
+            <span>Open Alpaca</span><span class="sr-only"> (opens in a new tab)</span>
+          </a>
+          <button class="btn btn--primary" type="button" data-beta-next data-beta-done="margin" data-beta-show="opened" hidden>Done &rarr;</button>
+          <a class="text-link" data-beta-link="margin" data-beta-show="opened" hidden
+             href="https://app.alpaca.markets/" target="_blank" rel="noopener noreferrer">
+            <span class="text-link-em">Open Alpaca again</span><span class="sr-only"> (opens in a new tab)</span>
+          </a>
+          <button class="text-link text-link--button" type="button" data-beta-next data-beta-done="margin" data-beta-show="start">
+            <span class="text-link-muted">Already set to 4?</span> <span class="text-link-em">Done &rarr;</span>
+          </button>
+          <p class="fineprint">Opens Alpaca&rsquo;s own site.</p>
+        </div>
+      </section>
+
+      <!-- 3. Connect Alpaca, paper first. Three versions of this step, picked by config.js:
+           - gufoApiBase and alpacaClientId empty (today): plain links to Alpaca's own site; nothing is linked, no API calls.
+             data-alpaca-show says which state shows each part: start, opened (came back) or setup.
+           - alpacaClientId set: "Connect your free paper account" sends this window to Alpaca's sign-in page
+             (OAuth, env=paper); Alpaca sends it back with a one-time code that app.js throws away unread.
+             data-oauth-show says which state shows each part: start, failed (came back without a link) or linked.
+           - gufoApiBase set (wins over alpacaClientId): "Link your Alpaca paper account" goes through SnapTrade, READ-ONLY,
+             via the Gufo's own small server. data-snap-show says which state shows each part: start, checking (back from
+             SnapTrade), linked, and the notices failed / error / notpaper / invite.
+           Parts with only data-oauth-show or data-snap-show start hidden, so the previous app.js never shows them.
+           After setup, the Performance tab can send someone not linked (yet) back here: Back and Continue then
+           return to Performance.
+           Gufo Lab (config.js channel 'lab') shows the SnapTrade version with a Demo tag; its button opens
+           #sheet-demo-link instead of SnapTrade, and nothing is sent anywhere. .lab-only parts show only in Gufo Lab,
+           .stable-only parts only in Gufo (styles.css, "Gufo Lab").
+           Keep the ids link-visual, connect-points, connected-card, open-alpaca and connect-continue: the previous
+           app.js still runs against this page for a moment while a phone updates. -->
+      <section class="screen" data-screen="connect" hidden>
+        <div data-alpaca-show="start setup" data-oauth-show="start linked" data-snap-show="start checking linked">
+          <span class="tag tag--demo lab-only">Demo</span>
+          <!-- Gufo Beta (GG-26; Build 31): this is setup step 3 of 6, the read-only link, exactly as Gufo does it (the
+               .beta-only stage below); the trading engine's key page is step 4 (data-screen="engine"). The count hides
+               when the step is reached from Performance after setup (app.js). .not-beta parts never show in Gufo Beta;
+               .beta-only parts only there. -->
+          <p class="beta-count beta-only" id="beta-connect-count"><span class="beta-dots" aria-hidden="true"><i class="is-done"></i><i class="is-done"></i><i class="is-current"></i><i></i><i></i><i></i></span>Step 3 of 6</p>
+          <h1 class="h1" data-focus tabindex="-1"><span class="not-beta">Connect a paper account</span><span class="beta-only">Link your account</span></h1>
+          <p class="lead"><span class="not-beta">Practice money, real market. This prototype works with Alpaca paper accounts only.</span><span class="beta-only">See how your account is doing, right here. It updates each day the Gufo trades.</span></p>
+        </div>
+        <div data-alpaca-show="opened" hidden>
+          <h1 class="h1" data-focus tabindex="-1">Welcome back</h1>
+          <p class="lead">Finished setting up your Alpaca account?</p>
+        </div>
+
+        <div class="stage not-beta">
+        <div class="link-visual" id="link-visual">
+          <figure class="link-node">
+            <span class="link-tile"><img src="img/gufo.png" alt=""></span>
+            <figcaption>The Gufo</figcaption>
+          </figure>
+          <div class="link-line" aria-hidden="true">
+            <span class="link-badge">
+              <svg class="i i--link" aria-hidden="true"><use href="#i-swap"/></svg>
+              <svg class="i i--check" aria-hidden="true"><use href="#i-check"/></svg>
+            </span>
+          </div>
+          <figure class="link-node">
+            <span class="link-tile link-tile--bank"><svg class="i" aria-hidden="true"><use href="#i-bank"/></svg></span>
+            <figcaption>Your Alpaca</figcaption>
+          </figure>
+        </div>
+
+        <ul class="points not-beta" id="connect-points" data-alpaca-show="start" data-oauth-show="start" data-snap-show="start">
+          <li class="point">
+            <span class="how-icon how-icon--teal"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span>
+            <div>
+              <p class="point-title">Practice money first</p>
+              <p class="point-text">No real money at stake. Paper trades only.</p>
+            </div>
+          </li>
+          <li class="point">
+            <span class="how-icon how-icon--mustard"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span>
+            <div>
+              <p class="point-title">Paper only</p>
+              <p class="point-text">No real-money accounts in this prototype.</p>
+            </div>
+          </li>
+        </ul>
+
+        <!-- The two steps, with the 4x reminder (Sam, 12-09 DECISIONS): Alpaca paper accounts can sit at 2x until
+             the dashboard's Configure page sets Max Margin Multiplier to 4. Shown with the start parts, in both apps,
+             and kept on short phones (unlike .points). -->
+        <div class="connect-steps not-beta" id="connect-steps" data-alpaca-show="start" data-oauth-show="start" data-snap-show="start">
+          <ol class="connect-steps-list" role="list">
+            <li><span class="step-num" aria-hidden="true">1</span><p>Connect your Alpaca paper account.</p></li>
+            <li><span class="step-num" aria-hidden="true">2</span><p>In Alpaca, open <b>Configure</b> and set <b>Max Margin Multiplier</b> to <b>4</b>, so the Gufo gets its full 4&times; buying power.</p></li>
+          </ol>
+          <p class="connect-steps-note">At 2&times; it trades about half size.</p>
+        </div>
+
+        <div class="connected" id="connected-card" data-alpaca-show="setup" hidden>
+          <span class="connected-icon"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span>
+          <div class="connected-text">
+            <p class="connected-title">Paper account set up <span class="nowrap">(not linked yet) <span class="badge badge--paper">Paper</span></span></p>
+            <p class="connected-sub">Linking your account to the Gufo comes in a later build.</p>
+          </div>
+        </div>
+
+        <div class="connected" id="linked-card" data-oauth-show="linked" hidden>
+          <span class="connected-icon"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span>
+          <div class="connected-text">
+            <p class="connected-title">Paper account linked <span class="badge badge--paper">Paper</span></p>
+            <p class="connected-sub">Prototype: the Gufo can&rsquo;t place trades yet.</p>
+          </div>
+        </div>
+
+        <div class="connected connected--checking" id="snap-checking-card" data-snap-show="checking" role="status" hidden>
+          <span class="connected-icon"><span class="spinner" aria-hidden="true"></span></span>
+          <div class="connected-text">
+            <p class="connected-title">Checking the link&hellip;</p>
+            <p class="connected-sub">Asking SnapTrade which account you linked.</p>
+          </div>
+        </div>
+
+        <div class="connected" id="snap-linked-card" data-snap-show="linked" hidden>
+          <span class="connected-icon"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span>
+          <div class="connected-text">
+            <p class="connected-title">Paper account linked <span class="badge badge--paper">Paper</span></p>
+            <p class="connected-detail" data-snap-field="label">&nbsp;</p>
+            <p class="connected-sub" data-snap-field="name" hidden></p>
+            <p class="connected-sub" id="snap-linked-note" hidden></p>
+            <p class="connected-sub stable-only"><span class="not-beta">Read-only: the Gufo can see it, never trade it.</span><span class="beta-only">Read-only: this app can see it, never trade it.</span></p>
+            <p class="connected-sub lab-only">Demo link: nothing is connected.</p>
+          </div>
+        </div>
+        </div>
+
+        <!-- Gufo Beta, step 3 (Build 31): the same read-only SnapTrade link as Gufo's (its parts carry data-snap-show like
+             the ones above). Back from SnapTrade, app.js asks the server which account got linked (as before), then
+             /api/performance for its equity and buying power (the 4x check), and stays on this linked view until she
+             taps Next (Build 37, Sam 2026-12-14: no more auto-advance to step 4; it "was up so briefly"). data-link-show:
+             done (linked) or todo. Keep the
+             ids beta-part-a, beta-acct-line, beta-acct-verdict and beta-snap-connect: the previous app.js still runs
+             against this page for a moment while a phone updates.
+             Build 36 (Sam, 2026-12-14: "This entire slide just looks kind of empty"): it fills its page like steps 1 and 2:
+             the this-app / your-Alpaca picture (Gufo's old Connect picture; app.js paintSetup turns it teal once linked),
+             what she'll see here, and the view-only promise; the Continue hint sits over the button.
+             Build 37 (Sam, 2026-12-14): the picture's captions read "Gufo Trader" and "Alpaca", and its bank icon is an
+             alpaca (the animal, #i-alpaca); Gufo's and Gufo Lab's Connect picture keeps the bank. Build 39 (Sam, 2026-12-14:
+             "make an image of a "Groovy Alpaca" that'll look similar to the Groovy rendering of the owl"): the line icon
+             gives way to img/alpaca.svg, a tie-dye, pencil-textured alpaca with a wink, sized like the owl; the tile keeps
+             link-tile--bank so it still turns teal once linked. Build 40 (Sam, 2026-12-14: "very blurry", "get rid of
+             whatever it is that's on its head", "just says Gufo under the Gufo icon"): the alpaca is redrawn in crisp
+             vectors (no filters or soft gradients; a cream rounded head with two ears, no topknot) and the captions read
+             "Gufo" and "Alpaca".
+             Build 52 (Sam, 2026-12-15): linked but short of 4x buying power, the box turns red (#beta-part-a.is-red, a
+             cross for the check) with what's wrong and the fix in Alpaca, "Check again" (it unlinks this account's
+             SnapTrade connection and links again, so SnapTrade reads it fresh) and the Continue hint over it; Next shows
+             but can't be tapped (aria-disabled). data-gate-show: red, or error ("Check again" couldn't start). The
+             view-only line under the list is gone (Sam: "get rid of … the bottom line about the view-only messaging").
+             Build 42 (Sam, 2026-12-15: "we should not allow somebody to go to Step 4 until they've linked their
+             account"): no "Skip for now" here; the only way on is a link, then Next. A failed or abandoned link shows its
+             notice and the link button again, with "Having trouble? Try again in a minute." under it.
+             Build 53 (Sam, 2026-12-15: "change it back to the bank icon ... in the same kind of groovy rainbow colors"):
+             the alpaca gives way to img/bank-groovy.svg, the classic bank in crisp tie-dye bands in the owl's palette
+             with a dark outline (img/alpaca.svg stays in the repo, unused, for a switch back); the caption stays "Alpaca".
+             Once linked its tile's border turns teal, or red while the 4x gate is red. -->
+        <div class="stage beta-only setup-parts setup-parts--link">
+          <div class="link-visual link-visual--beta" id="beta-link-visual" aria-hidden="true">
+            <figure class="link-node">
+              <span class="link-tile"><img src="img/gufo.png" alt=""></span>
+              <figcaption>Gufo</figcaption>
+            </figure>
+            <div class="link-line">
+              <span class="link-badge">
+                <svg class="i i--link"><use href="#i-swap"/></svg>
+                <svg class="i i--check"><use href="#i-check"/></svg>
+              </span>
+            </div>
+            <figure class="link-node">
+              <!-- Build 53: the groovy bank. To switch back to the groovy alpaca: src="img/alpaca.svg", no link-bank class (and alpaca.svg back in sw.js EXTRAS). -->
+              <span class="link-tile link-tile--bank"><img class="link-bank" src="img/bank-groovy.svg" alt=""></span>
+              <figcaption>Alpaca</figcaption>
+            </figure>
+          </div>
+          <div class="setup-part setup-link" id="beta-part-a">
+            <p class="notice" data-snap-show="failed" hidden>That didn&rsquo;t link an account. Try again?</p>
+            <p class="notice" data-snap-show="error" hidden>The Gufo couldn&rsquo;t reach the link service just now. Try again in a moment.</p>
+            <p class="notice" data-snap-show="notpaper" hidden>That wasn&rsquo;t a paper account, so the Gufo let it go. Pick your Alpaca paper account.</p>
+            <p class="notice" data-snap-show="invite" hidden>That invite code can&rsquo;t link an account. Check the code you were given.</p>
+            <p class="setup-part-status" data-snap-show="checking" role="status" hidden><span class="spinner" aria-hidden="true"></span><span>Checking the link&hellip;</span></p>
+            <div class="setup-acct" data-snap-show="linked" hidden>
+              <p class="setup-acct-line"><svg class="i i--ok" aria-hidden="true"><use href="#i-check"/></svg><svg class="i i--bad" aria-hidden="true"><use href="#i-x"/></svg><span id="beta-acct-line">Linked: your account</span></p>
+              <p class="setup-verdict" id="beta-acct-verdict" hidden></p>
+              <p class="setup-fix" id="beta-acct-fix" data-gate-show="red" hidden>In Alpaca: <b>&equiv;</b> &rarr; <b>Account</b> &rarr; <b>Configure</b> &rarr; <b>Max Margin Multiplier</b> &rarr; <b>4</b> &rarr; <b>Confirm</b>. Then tap <b>Check again</b>.</p>
+            </div>
+            <div class="setup-see">
+              <p class="setup-see-label" id="beta-see-label">What you&rsquo;ll see here</p>
+              <ul class="setup-see-list" role="list" aria-labelledby="beta-see-label">
+                <li><span class="how-icon how-icon--mustard"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg></span><p>Your trades and their results</p></li>
+                <li><span class="how-icon how-icon--teal"><svg class="i" aria-hidden="true"><use href="#i-dollar"/></svg></span><p>Your account&rsquo;s value</p></li>
+                <li><span class="how-icon how-icon--orange"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></span><p>An alert after the market closes</p></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions beta-only">
+          <p class="notice" data-gate-show="error" role="alert" hidden>The Gufo couldn&rsquo;t check again just now. Try again in a moment.</p>
+          <p class="setup-link-hint" id="beta-link-hint" data-snap-show="start" hidden><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span>On the next screen, tap the black <b>Continue</b> button (not &ldquo;Continue with SnapTrade&rdquo;).</span></p>
+          <button class="btn btn--primary btn--tall" type="button" id="beta-snap-connect" data-snap-show="start" data-snap-button hidden>
+            <span class="spinner" aria-hidden="true" hidden></span>
+            <span data-busy-label="idle">Link your Alpaca account</span>
+            <span data-busy-label="busy" hidden>Opening&hellip;</span>
+          </button>
+          <button class="btn btn--primary btn--tall" type="button" id="beta-recheck" data-gate-show="red" hidden>
+            <span class="spinner" aria-hidden="true" hidden></span>
+            <span data-busy-label="idle">Check again</span>
+            <span data-busy-label="busy" hidden>Opening&hellip;</span>
+          </button>
+          <button class="text-link text-link--button" type="button" id="beta-change-invite" data-snap-show="invite" hidden>
+            <span class="text-link-em">Change invite code</span>
+          </button>
+          <p class="fineprint" data-snap-show="failed error notpaper" hidden>Having trouble? Try again in a minute.</p>
+          <button class="btn btn--primary" type="button" data-beta-next data-link-show="done" hidden>Next &rarr;</button>
+        </div>
+
+        <div class="actions not-beta">
+          <p class="notice" id="alpaca-link-failed" data-oauth-show="failed" hidden>Alpaca didn&rsquo;t link the account. Try again?</p>
+          <p class="notice" data-snap-show="failed" hidden>SnapTrade didn&rsquo;t link an account. Try again?</p>
+          <p class="notice" data-snap-show="error" hidden>The Gufo couldn&rsquo;t reach SnapTrade just now. Try again in a moment.</p>
+          <p class="notice" data-snap-show="notpaper" hidden>That wasn&rsquo;t a paper account, so the Gufo let it go. This prototype works with Alpaca paper accounts only.</p>
+          <p class="notice" data-snap-show="invite" hidden>That invite code can&rsquo;t link an account. Check the code you were given.</p>
+          <button class="text-link text-link--button" type="button" id="snap-change-invite" data-snap-show="invite" hidden>
+            <span class="text-link-em">Change invite code</span>
+          </button>
+          <button class="btn btn--primary btn--tall" type="button" id="snap-connect" data-snap-show="start" hidden>
+            <span class="spinner" aria-hidden="true" hidden></span>
+            <span data-busy-label="idle">Link your Alpaca paper account</span>
+            <span data-busy-label="busy" hidden>Opening SnapTrade&hellip;</span>
+          </button>
+          <button class="btn btn--primary btn--tall" type="button" id="alpaca-connect" data-oauth-show="start" hidden>
+            <span>Connect your free paper account</span>
+          </button>
+          <a class="text-link not-beta" data-oauth-show="start" data-snap-show="start" hidden
+             href="https://app.alpaca.markets/signup" target="_blank" rel="noopener noreferrer">
+            <span class="text-link-muted">No Alpaca account yet?</span> <span class="text-link-em">Create a free paper account first</span><span class="sr-only"> (opens Alpaca in a new tab)</span>
+          </a>
+
+          <a class="btn btn--primary btn--tall" id="open-alpaca" data-alpaca-show="start" data-alpaca-link
+             href="https://app.alpaca.markets/signup" target="_blank" rel="noopener noreferrer">
+            <svg class="i" aria-hidden="true"><use href="#i-out"/></svg>
+            <span>Start with a free paper account</span><span class="sr-only"> (opens Alpaca in a new tab)</span>
+          </a>
+          <a class="text-link" data-alpaca-show="start" data-alpaca-link
+             href="https://app.alpaca.markets/account/login" target="_blank" rel="noopener noreferrer">
+            <span class="text-link-muted">Already have Alpaca?</span> <span class="text-link-em">Log in</span><span class="sr-only"> (opens Alpaca in a new tab)</span>
+          </a>
+
+          <button class="btn btn--primary btn--tall" type="button" id="alpaca-yes" data-alpaca-show="opened" hidden>Yes, I&rsquo;m set up</button>
+          <a class="text-link" id="alpaca-again" data-alpaca-show="opened" data-alpaca-link hidden
+             href="https://app.alpaca.markets/signup" target="_blank" rel="noopener noreferrer">
+            <span class="text-link-em">Not yet, open Alpaca again</span><span class="sr-only"> (opens in a new tab)</span>
+          </a>
+
+          <button class="btn btn--primary" type="button" id="connect-continue" data-go="done" data-alpaca-show="setup" data-oauth-show="linked" data-snap-show="linked" hidden>Continue</button>
+          <p class="fineprint" data-alpaca-show="start opened">Opens Alpaca&rsquo;s own site. The Gufo never sees your password.</p>
+          <p class="fineprint" data-oauth-show="start" hidden>You&rsquo;ll log in on Alpaca&rsquo;s own site. The Gufo never sees your password.</p>
+          <p class="fineprint" data-snap-show="start" hidden>You&rsquo;ll sign in through SnapTrade, a secure connection service. <span class="not-beta">Read-only: the Gufo can see the account, never trade it.</span><span class="beta-only">Read-only: this app can see the account, never trade it.</span></p>
+        </div>
+      </section>
+
+      <!-- Gufo Beta, step 4 (Build 31, Sam 2026-12-14: "B should be basically step 4"): the trading engine's own secure
+           key page (config.js betaKeyIntakeUrl), a BARE link: no code, no key, nothing about her in it. The Gufo never
+           sees a key. "It says connected" is her word for now (app.js engineConnected: the seam for a real status from
+           bot-builder later). ••XXXX is step 3's linked account. data-engine-show: start, opened, ask, mismatch, done,
+           soon. Build 42 (Sam, 2026-12-15): step 4 is only reached once step 3 has linked her account (app.js resolve
+           sends any other way here to step 3), so its "Link your account first (step 3)" block is gone. Keep the ids
+           beta-part-b, beta-intake and beta-intake-again. Build 32, with config.js betaHandoff on: the button first asks the server for a signed
+           hand-off token and opens the page with it in the address's fragment, so the page knows her (app.js
+           openKeyPage; the hrefs here stay bare). data-handoff-show="code": the invite-code sentence in line 1, shown only
+           when the page opens bare (hand-off off, step 3 not done, or the server gave no token: 503, no network...);
+           #beta-handoff-notice (409), #beta-handoff-rate (429: too many tries, nothing opens) and #beta-handoff-open
+           ("Page didn't open?"). Off: the bare link, as in Build 31. Build 38 (Sam 2026-12-14, on step 4: "Let's change
+           to 'Connect your keys'", the six lines "seem a bit cluttered", no "the page already knows it's you"): three
+           short lines; the key page itself walks the rest (Secret, Back, paste; Forward, Key ID; Back, paste). Build 39: the
+           small line under them is a tip for the in-app browser (the &lsaquo; arrow comes back, the X closes it) in
+           place of "That page also checks your buying power is set to 4&times;" (the key page checks that itself), so
+           step 4 stays at three lines plus the tip. Build 53 (Sam, 2026-12-15: "in order for the app to trade the user's
+           account, they need to connect their keys"): no "Not finished? Skip for now"; the only way on is "It says
+           connected" (and Yes), then Next. Step 5 and All set send her back here until then (app.js needsKeys). Next also
+           shows in "soon" (no key page configured), so that state is never a dead end. Build 55 (Sam, 2026-12-16: "make it
+           so that the app checks that the keys are actually connected"): the app asks the Gufo's server, which asks
+           bot-builder (app.js checkIntake, /api/push/intake-status). When it answers, data-engine-show is "check" (no keys
+           yet, or the first check out: the button, plus #beta-engine-wait's line), or "received", "imported", "trading"
+           (done: that line, then Next), and the self-report ("It says connected", "Done this already?", "Did it show")
+           never shows. No answer ("unknown"): exactly Build 54's step 4. Build 57 (Sam, DECISIONS 2026-12-16 14:21), Sam's
+           own code only with config.js betaKeyPagePanel on: the button opens the key page in #sheet-keypage, a
+           full-screen panel inside the app (app.js openKeyPanel), and data-keypanel-show="on" swaps the tip for the
+           panel's ("When Alpaca opens, tap X"); "off" (everyone else) is the markup's default, as before. Build 61: on an
+           Android phone (app.js marks <html> .is-android, Gufo Trader only) the "off" tip reads "use your phone's Back"
+           instead (.android-only / .not-android). -->
+      <section class="screen beta-step beta-only" data-screen="engine" hidden>
+        <p class="beta-count"><span class="beta-dots" aria-hidden="true"><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i class="is-current"></i><i></i><i></i></span>Step 4 of 6</p>
+        <h1 class="h1" data-focus tabindex="-1">Connect your keys</h1>
+        <p class="lead">Your Alpaca keys go straight to the engine&rsquo;s secure page, never into this app.</p>
+        <div class="stage setup-parts">
+          <section class="setup-part" id="beta-part-b" aria-label="The engine&rsquo;s key page">
+            <ol class="connect-steps-list setup-steps" role="list">
+              <li><span class="step-num" aria-hidden="true">1</span><p>Tap the button below. The engine&rsquo;s secure page opens.<span data-handoff-show="code"> Enter the invite code Sam gave you there.</span></p></li>
+              <li><span class="step-num" aria-hidden="true">2</span><p>Check Alpaca shows <span data-tail-show="known">your account <b data-acct-tail>••</b></span><span data-tail-show="unknown">your paper account</span> at the top left before you make keys.</p></li>
+              <li><span class="step-num" aria-hidden="true">3</span><p>Copy the <b>Secret first</b>: Alpaca shows it only once. The page walks you through the rest.</p></li>
+            </ol>
+            <p class="setup-part-small" data-keypanel-show="off"><span class="not-android">On the key page, use the <b>&lsaquo;</b> arrow to come back. The <b>X</b> closes it.</span><span class="android-only">When you&rsquo;re done on the key page, use your phone&rsquo;s <b>Back</b> to come back here.</span></p>
+            <p class="setup-part-small" data-keypanel-show="on" hidden>When Alpaca opens, tap <b>X</b> to come back to the key page.</p>
+            <div class="setup-part-actions">
+              <a class="btn btn--primary" id="beta-intake" data-beta-link="intake" data-engine-show="start check" hidden
+                 href="#" target="_blank" rel="noopener noreferrer">
+                <span class="spinner" aria-hidden="true" hidden></span>
+                <svg class="i" aria-hidden="true"><use href="#i-out"/></svg>
+                <span data-busy-label="idle">Open the engine&rsquo;s key page</span><span data-busy-label="busy" hidden>Opening&hellip;</span><span class="sr-only" data-keypanel-show="off"> (opens in a new tab)</span>
+              </a>
+              <p class="setup-part-small setup-wait" id="beta-engine-wait" role="status" hidden></p>
+              <p class="setup-done setup-done--status" data-engine-show="received" hidden><span>Keys received &check;, setting up your account. The Gufo turns your trading on shortly.</span></p>
+              <p class="setup-done setup-done--status" data-engine-show="imported" hidden><span>Keys in &check;, your account is being added.</span></p>
+              <p class="setup-done setup-done--status" data-engine-show="trading" hidden><span>Connected &check;, trading starts the next market day.</span></p>
+              <p class="notice" id="beta-handoff-notice" role="alert" hidden>Link just one Alpaca account in step 3 first.</p>
+              <p class="notice" id="beta-handoff-rate" role="alert" hidden>Too many tries for now: wait a bit and try again (about an hour at most).</p>
+              <button class="btn btn--primary btn--soon" type="button" data-engine-show="soon" disabled hidden>Coming soon: the engine&rsquo;s key page</button>
+              <button class="btn btn--primary" type="button" data-engine="said" data-engine-show="opened mismatch" hidden>It says connected &check;</button>
+              <p class="setup-ask" data-engine-show="ask" hidden>Did it show <b data-acct-tail>••</b>?</p>
+              <div class="setup-yesno" data-engine-show="ask" hidden>
+                <button class="btn btn--primary btn--compact" type="button" data-engine="yes">Yes</button>
+                <button class="btn btn--secondary btn--compact" type="button" data-engine="no">No</button>
+              </div>
+              <p class="notice" data-engine-show="mismatch" role="alert" hidden>Tell Sam: you may have made keys for a different account.</p>
+              <p class="setup-done" data-engine-show="done" hidden><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>You said the engine has your keys.</span></p>
+              <button class="text-link text-link--button" type="button" data-engine="said" data-engine-show="start" hidden>
+                <span class="text-link-muted">Done this already?</span> <span class="text-link-em">It says connected</span>
+              </button>
+              <a class="text-link" id="beta-intake-again" data-beta-link="intake" data-engine-show="opened mismatch done" hidden
+                 href="#" target="_blank" rel="noopener noreferrer">
+                <span class="text-link-em">Open the key page again</span><span class="sr-only" data-keypanel-show="off"> (opens in a new tab)</span>
+              </a>
+              <button class="text-link text-link--button" type="button" id="beta-handoff-open" hidden>
+                <span class="text-link-muted">Page didn&rsquo;t open?</span> <span class="text-link-em">Open it here</span>
+              </button>
+            </div>
+          </section>
+        </div>
+        <div class="actions">
+          <button class="btn btn--primary" type="button" data-beta-next data-engine-show="done soon received imported trading" hidden>Next &rarr;</button>
+        </div>
+      </section>
+
+      <!-- Gufo Beta, step 5 (Build 30, Sam 2026-12-14: alerts become an explicit step): the same Web Push alerts as Home's
+           Trade alerts card (app.js turnOnAlerts, sendTestAlert), then "Did it arrive?". Needs step 3's link (the server
+           sends each linked account's day; Build 42: step 5 is only reached once linked, so its "First link your account
+           (step 3)" pointer is gone; Build 53: and only once step 4 is done, app.js needsKeys). data-alerts-show: off,
+           on, ask, tips, done, todo. -->
+      <section class="screen beta-step beta-only" data-screen="alerts" hidden>
+        <p class="beta-count"><span class="beta-dots" aria-hidden="true"><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i class="is-current"></i><i></i></span>Step 5 of 6</p>
+        <h1 class="h1" data-focus tabindex="-1">Turn on trade alerts</h1>
+        <p class="lead">One notification after the close each day the Gufo trades, with that day&rsquo;s result.</p>
+        <div class="stage">
+          <div class="beta-box setup-alerts">
+            <div class="alerts-head">
+              <p class="setup-alerts-label" id="beta-alerts-label">Trade alerts</p>
+              <button class="switch" type="button" id="beta-alerts-switch" role="switch" aria-checked="false" aria-labelledby="beta-alerts-label">
+                <span class="switch-knob" aria-hidden="true"></span>
+              </button>
+            </div>
+            <p class="setup-part-small" data-alerts-show="off">Turn the switch on, then tap <b>Allow</b> when your phone asks.</p>
+            <p class="alerts-note" id="beta-alerts-note" role="status" hidden></p>
+            <div class="setup-tips" data-alerts-show="tips" hidden>
+              <p>No problem. Check these, then send another test:</p>
+              <ul role="list">
+                <li><span class="not-android"><b>Settings</b> &rarr; <b>Notifications</b> &rarr; <b>Gufo Trader</b> &rarr; <b>Allow Notifications</b> is on.</span><span class="android-only"><b>Settings</b> &rarr; <b>Apps</b> &rarr; <b>Gufo Trader</b> &rarr; <b>Notifications</b> are allowed.</span></li>
+                <li>Focus or Do Not Disturb is off.</li>
+              </ul>
+            </div>
+            <button class="btn btn--secondary btn--compact setup-alerts-test" type="button" id="beta-alerts-test" data-alerts-show="on" hidden>
+              <span class="spinner" aria-hidden="true" hidden></span>
+              <span data-busy-label="idle">Send a test</span>
+              <span data-busy-label="busy" hidden>Sending&hellip;</span>
+            </button>
+            <p class="setup-ask" data-alerts-show="ask" hidden>Did it arrive?</p>
+            <div class="setup-yesno" data-alerts-show="ask" hidden>
+              <button class="btn btn--primary btn--compact" type="button" id="beta-alerts-yes">Yes &check;</button>
+              <button class="btn btn--secondary btn--compact" type="button" id="beta-alerts-notyet">Not yet</button>
+            </div>
+            <p class="setup-done" data-alerts-show="done" hidden><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Alerts are working.</span></p>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn--primary" type="button" data-beta-next data-alerts-show="done" hidden>Next &rarr;</button>
+          <button class="text-link text-link--button" type="button" data-beta-next data-alerts-show="todo">
+            <span class="text-link-em">Maybe later</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 4. Done (Gufo Beta: step 6 of 6, All set, with the setup checklist; Build 54, Sam 2026-12-15: its dots stay, the
+           words "Step 6 of 6" don't show, and its button reads "Go to my dashboard") -->
+      <section class="screen screen--done" data-screen="done" hidden>
+        <div class="stage">
+        <p class="beta-count beta-only" id="beta-done-count"><span class="beta-dots" aria-hidden="true"><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i class="is-current"></i></span><span class="sr-only">Step 6 of 6</span></p>
+        <div class="hero hero--small">
+          <img class="owl owl--done" src="img/gufo.png" alt="">
+        </div>
+        <h1 class="h1 center" data-focus tabindex="-1"><span data-setup-show="done">You&rsquo;re all set</span><span class="beta-only" data-setup-show="todo" hidden>Almost there</span></h1>
+        <p class="lead center"><span class="not-beta">Here&rsquo;s your demo setup.</span><span class="beta-only">Here&rsquo;s your setup.</span></p>
+        <!-- Gufo Beta: the setup checklist (app.js paintChecklist), the same as Home's until every item is done. -->
+        <div class="card setup-checklist-card beta-only">
+          <ul class="setup-checklist" role="list" data-setup-checklist></ul>
+          <p class="setup-checklist-note">Trading starts the next market day after the engine has your keys.</p>
+        </div>
+        <dl class="summary card not-beta">
+          <div class="summary-row">
+            <dt>Invite code</dt>
+            <dd id="done-invite">&nbsp;</dd>
+          </div>
+          <div class="summary-row">
+            <dt>Alpaca</dt>
+            <dd><span data-linked-show="no">Set up (not linked yet)</span><span data-linked-show="yes" hidden>Linked</span> <span class="badge badge--paper">Paper</span></dd>
+          </div>
+        </dl>
+        </div>
+        <div class="actions">
+          <button class="btn btn--primary" type="button" id="finish"><span class="not-beta">Go to my Gufo</span><span class="beta-only">Go to my dashboard</span></button>
+          <button class="text-link text-link--button beta-only" type="button" id="done-finish-setup" data-setup-show="todo" hidden>
+            <span class="text-link-muted">Something still to do?</span> <span class="text-link-em">Finish it now</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Main: Home -->
+      <section class="screen screen--tab" data-screen="home" hidden>
+        <div class="home-hero">
+          <img class="owl owl--home" src="img/gufo.png" alt="The Gufo">
+          <!-- Gufo Trader (beta) says "Your dashboard" (Sam, 2026-12-15, Build 54); Gufo and Gufo Lab keep "Your Gufo". -->
+          <h1 class="h1 center" data-focus tabindex="-1"><span class="not-beta">Your Gufo</span><span class="beta-only">Your dashboard</span></h1>
+        </div>
+
+        <!-- Gufo Beta (Build 30): the setup checklist, until every item is done; "Finish setup" opens the first unfinished
+             step (app.js firstUnfinished). -->
+        <div class="card setup-checklist-card beta-only" id="home-checklist" data-setup-show="todo" hidden>
+          <p class="card-label">Finish setting up</p>
+          <ul class="setup-checklist" role="list" data-setup-checklist></ul>
+          <button class="btn btn--primary btn--compact setup-finish" type="button" id="home-finish-setup">Finish setup</button>
+        </div>
+
+        <div class="card status">
+          <p class="card-label">Paper trading</p>
+          <p class="status-value not-beta"><span class="dot dot--off" aria-hidden="true"></span>Off (prototype)</p>
+          <p class="card-note not-beta">Nothing trades in this prototype.</p>
+          <!-- Gufo Beta (GG-26): the tester's paper account is traded by bot-builder's engine (with the keys she hands it
+               on its own page); this app only watches. -->
+          <p class="status-value beta-only"><span class="dot dot--setup" aria-hidden="true"></span>Paper only</p>
+          <p class="card-note beta-only">The Gufo&rsquo;s trading engine trades your paper account once it has your keys. This app just watches.</p>
+        </div>
+
+
+        <div class="card">
+          <p class="card-label">Account</p>
+          <p class="account-value" id="home-account-line"><span class="dot dot--setup" id="home-account-dot" aria-hidden="true"></span><span data-linked-show="no">Alpaca: paper account set up <span class="nowrap">(not linked yet)</span></span><span data-linked-show="yes" hidden>Alpaca: paper account linked</span></p>
+          <!-- Linked through SnapTrade (read-only): which paper account, filled in by app.js. -->
+          <div id="home-snap-account" hidden>
+            <p class="account-value"><span class="dot dot--linked" aria-hidden="true"></span><span>Paper account linked <span class="badge badge--paper">Paper</span></span></p>
+            <p class="account-detail" data-snap-field="label">&nbsp;</p>
+            <p class="card-note" data-snap-field="name" hidden></p>
+            <p class="card-note" id="home-accounts-more" hidden></p>
+            <!-- Gufo Trader (beta), Build 56: no read-only line here (like step 3's, gone in Build 52) and no "Link
+                 another account" (Sam, 2026-12-16: "I don't really think that we want people to be able to sign up with
+                 more than one account"). Gufo and Gufo Lab keep both. -->
+            <p class="card-note stable-only not-beta">Read-only: the Gufo can see it, never trade it.</p>
+            <p class="card-note lab-only">Demo link: nothing is connected.</p>
+            <button class="btn btn--secondary btn--compact home-link-another not-beta" type="button" id="home-link-another" data-snap-button>
+              <span class="spinner" aria-hidden="true" hidden></span>
+              <span data-busy-label="idle">Link another account</span>
+              <span data-busy-label="busy" hidden>Opening SnapTrade&hellip;</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Gufo Trader (beta): Build 54's separate Setup card ("See the setup steps") is gone from Home for every code in
+             Build 56 (Sam, 2026-12-16: "We probably don't need both of those"): "Finish setting up" above covers setup
+             while it is incomplete, and the owner's code still finds "See the setup steps" on About. -->
+
+        <!-- Trade alerts (gufo-v15; GG-22 from Build 23; one per day from Build 24): shown once a paper account is
+             linked. Gufo: a switch, for Sam's own code only (Gufo Beta, from Build 26: for any valid code); after the
+             close, ONE Web Push per linked account's day, how the Gufo did (api-server notify.js); needs vapidPublicKey
+             in config.js. Gufo Lab: a local demo notification (nothing is
+             sent anywhere). Filled in by app.js (paintAlerts). The alerts-on/-off buttons stay for older app.js builds. -->
+        <div class="card alerts" id="alerts-card" hidden>
+          <div class="alerts-head">
+            <p class="card-label" id="alerts-label">Trade alerts <span class="tag tag--demo lab-only">Demo</span></p>
+            <span class="alerts-state" id="alerts-state">Off</span>
+            <button class="switch stable-only" type="button" id="alerts-switch" role="switch" aria-checked="false" aria-labelledby="alerts-label" hidden>
+              <span class="switch-knob" aria-hidden="true"></span>
+            </button>
+          </div>
+          <p class="card-note stable-only" id="alerts-desc">One notification after the close on days the Gufo closed trades: how it did that day.</p>
+          <p class="card-note lab-only">See what a trade alert looks like. Gufo Lab shows a sample on this phone only; nothing is sent anywhere.</p>
+          <p class="alerts-note" id="alerts-note" role="status" hidden></p>
+          <div class="alerts-actions">
+            <button class="btn btn--primary btn--compact stable-only" type="button" id="alerts-on">
+              <span class="spinner" aria-hidden="true" hidden></span>
+              <span data-busy-label="idle">Turn on notifications</span>
+              <span data-busy-label="busy" hidden>Turning on&hellip;</span>
+            </button>
+            <button class="btn btn--secondary btn--compact stable-only" type="button" id="alerts-test" hidden>
+              <span class="spinner" aria-hidden="true" hidden></span>
+              <span data-busy-label="idle">Send a test</span>
+              <span data-busy-label="busy" hidden>Sending&hellip;</span>
+            </button>
+            <button class="btn btn--primary btn--compact lab-only" type="button" id="alerts-preview">Preview a trade alert</button>
+            <button class="text-link text-link--button stable-only" type="button" id="alerts-off" hidden>
+              <span class="text-link-em">Turn off</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Gufo Trader (beta), Build 56 (Sam, 2026-12-16: "we probably do need a button somewhere or an option somewhere
+             that would allow people to unlink their account. Maybe that should be on the homepage, at the bottom"): the
+             ONE way to unlink, in place of Performance's "Stop tracking this account". The same confirm sheet and
+             /api/disconnect (app.js openStopTracking); afterwards setup is back on step 3. Shown while an account is
+             linked. -->
+        <button class="text-link text-link--button home-unlink beta-only" type="button" id="home-unlink" hidden>
+          <span class="text-link-em">Unlink this account</span>
+        </button>
+      </section>
+
+      <!-- Main: Performance. The linked PAPER account's own numbers, read-only, through the Gufo's server
+           (/api/performance): never a backtest, never made up. app.js fetches when the tab opens (no polling) and
+           fills #perf-picker (only with two or more linked paper accounts) and #perf-body with text only: equity, day
+           and since-start P&L, the trade record (round trips paired from the account's own fills, trades.js), open
+           positions, recent orders. data-perf-show: unlinked (nothing linked) or linked.
+           Gufo Lab: the same layout filled with a fixed SAMPLE account (app.js, sampleAccount), labelled at the top and
+           at the foot; nothing is fetched. -->
+      <section class="screen screen--tab" data-screen="performance" hidden>
+        <h1 class="h1" data-focus tabindex="-1">Performance</h1>
+
+        <div class="card perf-empty" data-perf-show="unlinked" hidden>
+          <span class="perf-empty-icon"><svg class="i" aria-hidden="true"><use href="#i-bank"/></svg></span>
+          <h2 class="perf-empty-title">Your paper account</h2>
+          <p class="perf-empty-text">Link your paper account to see it here.</p>
+          <button class="btn btn--primary" type="button" id="perf-link">Link your paper account</button>
+        </div>
+
+        <div class="perf" data-perf-show="linked" hidden>
+          <p class="perf-sample lab-only">
+            <svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>
+            <span>Sample data &middot; not a real account</span>
+          </p>
+          <h2 class="perf-kicker" id="perf-title">Your paper account</h2>
+          <div class="perf-picker" id="perf-picker" role="group" aria-label="Linked paper accounts" hidden></div>
+          <div class="card perf-account">
+            <span class="perf-account-icon"><svg class="i" aria-hidden="true"><use href="#i-bank"/></svg></span>
+            <div class="perf-account-text">
+              <p class="perf-account-name"><span class="perf-account-label" id="perf-account-label">Alpaca Paper</span> <span class="badge badge--paper">Paper</span></p>
+              <p class="perf-account-sub stable-only"><span class="dot dot--linked" aria-hidden="true"></span>Live paper account &middot; read-only &middot; these are this account&rsquo;s own numbers, not a backtest</p>
+              <p class="perf-account-sub lab-only"><span class="dot dot--demo" aria-hidden="true"></span>Demo link &middot; nothing is connected</p>
+            </div>
+          </div>
+          <div class="perf-status-row">
+            <p class="perf-updated" id="perf-updated">&nbsp;</p>
+            <button class="perf-refresh" type="button" id="perf-refresh">
+              <svg class="i" aria-hidden="true"><use href="#i-replay"/></svg>
+              <span class="spinner" aria-hidden="true" hidden></span>
+              <span id="perf-refresh-label">Refresh</span>
+            </button>
+          </div>
+          <div class="perf-body" id="perf-body"></div>
+          <div class="perf-actions" id="perf-actions">
+            <!-- Gufo Trader (beta), Build 56: neither button (one account per person; unlinking is on Home). -->
+            <button class="btn btn--secondary not-beta" type="button" id="perf-link-another" data-snap-button>
+              <span class="spinner" aria-hidden="true" hidden></span>
+              <span data-busy-label="idle">Link another account</span>
+              <span data-busy-label="busy" hidden>Opening SnapTrade&hellip;</span>
+            </button>
+            <button class="text-link text-link--button perf-stop not-beta" type="button" id="perf-stop" hidden>
+              <span class="text-link-em">Stop tracking this account</span>
+            </button>
+          </div>
+          <p class="fineprint perf-foot stable-only">Live paper account &middot; read-only &middot; these are this account&rsquo;s own numbers, not a backtest.</p>
+          <p class="fineprint perf-foot lab-only">Sample numbers for design only. Not a backtest, not real results.</p>
+        </div>
+      </section>
+
+      <!-- Main: About -->
+      <section class="screen screen--tab" data-screen="about" hidden>
+        <h1 class="h1" data-focus tabindex="-1">About</h1>
+        <div class="card card--how">
+          <div class="slot" data-slot="how"></div>
+        </div>
+        <div class="card note">
+          <svg class="i" aria-hidden="true"><use href="#i-info"/></svg>
+          <div>
+            <p class="note-title">Prototype build, no real trading</p>
+            <p class="note-text not-beta">The Gufo can link a paper account read-only and show what it&rsquo;s doing. It places no orders.</p>
+            <p class="note-text beta-only">This app links your paper account read-only and shows what it&rsquo;s doing. It places no orders: the Gufo&rsquo;s trading engine trades on paper only.</p>
+          </div>
+        </div>
+        <div class="card note beta-only">
+          <svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>
+          <div>
+            <p class="note-title">Gufo Trader</p>
+            <p class="note-text">The tester copy, for your own free Alpaca paper account. Paper only: no real money.</p>
+          </div>
+        </div>
+        <div class="card note lab-only">
+          <svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>
+          <div>
+            <p class="note-title">Gufo Lab</p>
+            <p class="note-text">The test copy: every change lands here first. Its account link is a demo and its Performance numbers are samples.</p>
+          </div>
+        </div>
+        <!-- Gufo Trader (Build 54): the setup steps from About too, since Home's Setup card goes once all are done. About
+             shows only for the owner's code there (app.js aboutShown). -->
+        <button class="btn btn--secondary beta-only" type="button" id="about-setup">
+          <svg class="i" aria-hidden="true"><use href="#i-checklist"/></svg>
+          <span>See the setup steps</span>
+        </button>
+        <button class="btn btn--secondary" type="button" id="replay">
+          <svg class="i" aria-hidden="true"><use href="#i-replay"/></svg>
+          <span>Replay the intro</span>
+        </button>
+        <p class="fineprint center about-foot">Gufo is Italian for owl. <span id="app-build"></span></p>
+      </section>
+
+    </main>
+
+    <!-- Gufo Trader (beta), Build 54 (Sam, 2026-12-15: "get rid of the About tab on the nav bar altogether for
+         Danielle's app"): About shows for the owner's code only; any other code sees Home and Performance (app.js
+         aboutShown). Gufo and Gufo Lab keep all three. -->
+    <nav class="tabbar" id="tabbar" aria-label="Main" hidden>
+      <button class="tab" type="button" data-tab="home">
+        <span class="tab-icon"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg></span>
+        <span class="tab-label">Home</span>
+      </button>
+      <button class="tab" type="button" data-tab="performance">
+        <span class="tab-icon"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg></span>
+        <span class="tab-label">Performance</span>
+      </button>
+      <button class="tab" type="button" data-tab="about">
+        <span class="tab-icon"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg></span>
+        <span class="tab-label">About</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Bottom sheets: Gufo Lab's demo link and "Stop tracking" (the backdrop serves every sheet) -->
+  <div class="backdrop" id="backdrop" data-sheet-close hidden></div>
+
+  <!-- Gufo Lab only: stands in for SnapTrade's Connection Portal. "Simulate" links a pretend paper account
+       (Alpaca Paper ••DEMO) in Gufo Lab's own storage; nothing is sent anywhere. Gufo never opens it. -->
+  <div class="sheet lab-only" id="sheet-demo-link" role="dialog" aria-modal="true" aria-labelledby="demo-link-title" hidden>
+    <div class="sheet-grabber" aria-hidden="true"></div>
+    <span class="tag tag--demo">Demo</span>
+    <h2 class="sheet-title" id="demo-link-title" tabindex="-1">Sign in to Alpaca</h2>
+    <p class="sheet-text">In the real app, you sign in to Alpaca through SnapTrade here.</p>
+    <div class="demo-portal" aria-hidden="true">
+      <div class="demo-portal-bar">
+        <span class="demo-portal-brand">SnapTrade</span>
+        <span class="demo-portal-sim">Simulated</span>
+      </div>
+      <div class="demo-portal-link">
+        <span class="demo-portal-tile"><img src="img/gufo.png" alt=""></span>
+        <span class="demo-portal-dots"></span>
+        <span class="demo-portal-tile demo-portal-tile--bank"><svg class="i"><use href="#i-bank"/></svg></span>
+      </div>
+      <p class="demo-portal-line">The Groovy Gufo uses SnapTrade to connect to <b>Alpaca Paper</b></p>
+      <ul class="demo-portal-points">
+        <li><svg class="i"><use href="#i-check"/></svg>Read-only access</li>
+        <li><svg class="i"><use href="#i-lock"/></svg>Your password stays with Alpaca</li>
+      </ul>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn--primary" type="button" id="demo-link-simulate">Simulate: link a paper account</button>
+      <button class="btn btn--secondary" type="button" data-sheet-close>Cancel</button>
+    </div>
+  </div>
+
+  <!-- "Stop tracking this account": a confirm step. Gufo removes that account's one SnapTrade connection
+       (/api/disconnect); the other linked accounts stay, and nothing changes in the account itself. Gufo Lab
+       just forgets its demo account. -->
+  <div class="sheet" id="sheet-stop-tracking" role="dialog" aria-modal="true" aria-labelledby="stop-title" hidden>
+    <div class="sheet-grabber" aria-hidden="true"></div>
+    <h2 class="sheet-title" id="stop-title" tabindex="-1">Stop tracking this account?</h2>
+    <p class="sheet-text stable-only not-beta">The Gufo removes its read-only link to this paper account. Nothing changes in the account itself, and you can link it again later.</p>
+    <!-- Gufo Trader (beta), Build 56: Home's "Unlink this account" (s2's wording, 2026-12-16): unlinking only changes what
+         this app sees; the engine keeps trading until her keys are gone. -->
+    <p class="sheet-text beta-only">This removes the account from this app&rsquo;s view. It does not stop the Gufo from trading it. To stop trading, delete your paper API keys in Alpaca (Home &rarr; API Keys &rarr; Regenerate).</p>
+    <p class="sheet-text lab-only">Gufo Lab forgets this demo account. Nothing is connected.</p>
+    <p class="sheet-text" id="stop-peers" hidden></p>
+    <p class="notice" id="stop-error" role="alert" hidden></p>
+    <div class="sheet-actions">
+      <button class="btn btn--danger" type="button" id="stop-confirm">
+        <span class="spinner" aria-hidden="true" hidden></span>
+        <span data-busy-label="idle"><span class="not-beta">Stop tracking</span><span class="beta-only">Unlink</span></span>
+        <span data-busy-label="busy" hidden><span class="not-beta">Stopping&hellip;</span><span class="beta-only">Unlinking&hellip;</span></span>
+      </button>
+      <button class="btn btn--secondary" type="button" data-sheet-close>Cancel</button>
+    </div>
+  </div>
+
+  <!-- Gufo Trader (beta), Build 56 (Sam, DECISIONS 2026-12-16 10:21): the owner's Invite page, full screen. A QR code of
+       this app's welcome.html#t=<a fresh 30-minute token> for a guest to scan with her phone camera; there she types
+       her full name (Build 58) and is shown the install steps; her code rides to the app she installs (#invite=, app.js
+       takeAddressInvite). app.js openInvitePage; the token is never saved, and closing the sheet drops it. -->
+  <div class="sheet sheet--full beta-only" id="sheet-invite" role="dialog" aria-modal="true" aria-labelledby="invite-title" hidden>
+    <div class="sheet-grabber" aria-hidden="true"></div>
+    <div class="invite-sheet">
+      <h2 class="sheet-title" id="invite-title" tabindex="-1">Invite page</h2>
+      <div class="invite-qr" id="invite-qr"></div>
+      <p class="invite-qr-say" id="invite-qr-say">Have them scan this with their phone camera</p>
+      <p class="invite-qr-note" id="invite-qr-note">Good for 30 minutes, for one person.</p>
+      <p class="notice" id="invite-qr-error" role="alert" hidden></p>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn--secondary" type="button" id="invite-qr-again" hidden>Try again</button>
+      <button class="btn btn--primary" type="button" data-sheet-close>Done</button>
+    </div>
+  </div>
+
+  <!-- Gufo Trader (beta), Build 57 (Sam, DECISIONS 2026-12-16 14:21), Sam's own code only with config.js
+       betaKeyPagePanel on: step 4's key page (bot-builder's) INSIDE the app, full screen, so the X on Alpaca's sheet
+       comes back to it. app.js openKeyPanel puts the iframe in #keypage-frame when it opens (no sandbox, no allow,
+       no Referer) and, on close, points it at about:blank and removes it: its hand-off token never stays in the page.
+       #keypage-close reads Close, then a highlighted "Done ✓" once step 4's key check says received, imported or
+       trading. #keypage-browser closes the panel and opens the key page the usual way, with a fresh token. -->
+  <div class="sheet sheet--full sheet--panel beta-only" id="sheet-keypage" role="dialog" aria-modal="true" aria-labelledby="keypage-title" hidden>
+    <div class="keypanel-bar">
+      <h2 class="sheet-title keypanel-title" id="keypage-title" tabindex="-1">Engine key page</h2>
+      <button class="btn btn--secondary btn--compact keypanel-close" type="button" id="keypage-close" data-sheet-close>
+        <span data-keypanel-close="close">Close</span><span data-keypanel-close="done" hidden>Done &check;</span>
+      </button>
+    </div>
+    <div class="keypanel-frame" id="keypage-frame">
+      <p class="keypanel-loading" aria-hidden="true"><span class="spinner"></span>Opening the key page&hellip;</p>
+    </div>
+    <div class="keypanel-foot">
+      <button class="text-link text-link--button" type="button" id="keypage-browser">
+        <span class="text-link-muted">Trouble?</span> <span class="text-link-em">Open it in the browser instead</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="sr-only" id="announcer" aria-live="polite"></div>
+
+  <!-- Shared copy: "How the Gufo works" (used in setup and on About). DRAFT copy for Sam to rewrite. -->
+  <template id="tpl-how">
+    <article class="how">
+      <div class="how-top"><span class="tag tag--draft">Draft copy</span></div>
+      <h2 class="how-title" data-focus tabindex="-1">How the Gufo works</h2>
+      <p class="how-lead">Through bull markets and bear, the Gufo always stays Groovy.</p>
+      <ul class="how-list">
+        <li>
+          <span class="how-icon how-icon--teal"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span>
+          <p>It runs on Alpaca paper accounts: practice money, no real money.</p>
+        </li>
+        <li>
+          <span class="how-icon how-icon--orange"><svg class="i" aria-hidden="true"><use href="#i-checklist"/></svg></span>
+          <p>No gut calls: one set of written rules, applied the same way every week.</p>
+        </li>
+      </ul>
+    </article>
+  </template>
+
+  <!-- Gufo Trader (beta) only, Build 43 (Sam, 2026-12-15): its own "How" copy, used in setup and on About instead of
+       tpl-how (app.js). No draft banner; the headline leads, then the floating owl beside "How it works", then
+       three points. Gufo and Gufo Lab keep tpl-how above, unchanged. Build 44 (Sam, 2026-12-15): the headline is exactly
+       two lines, each kept to one line by a fluid size (styles.css .how-headline): "Through bull markets and bear,"
+       (cream), then "the Gufo always stays groovy." (mustard); and "How the app works" is now "How it works".
+       Build 45 (Sam, 2026-12-15): back to Build 43's headline size, set as an offset: "Through bull markets and bear,"
+       left-aligned, then "the Gufo always stays groovy." right-aligned below it (styles.css .how-headline); the owl and
+       "How it works" row is gone, so the three points follow the headline.
+       Build 46 (Sam, 2026-12-15): the headline stays put; "How it works" is back (no owl) as a small heading above the
+       points, and the two (.how-body) sit at the bottom of the setup slide, just above "Sounds good" (styles.css). On
+       About they flow under the headline as before.
+       Build 47 (Sam, 2026-12-15): on the setup slide .how-body is centred between the headline and "Sounds good", and
+       the headline floats gently like the first slide's owl (styles.css). About unchanged. -->
+  <template id="tpl-how-beta">
+    <article class="how how--beta">
+      <h2 class="how-headline" data-focus tabindex="-1"><span class="how-bull">Through bull markets and bear,</span> <span class="how-groove">the Gufo always stays groovy.</span></h2>
+      <div class="how-body">
+        <h3 class="how-subtitle">How it works</h3>
+        <ul class="how-list">
+          <li>
+            <span class="how-icon how-icon--teal"><svg class="i" aria-hidden="true"><use href="#i-bank"/></svg></span>
+            <p>You open an Alpaca paper account and connect it here.</p>
+          </li>
+          <li>
+            <span class="how-icon how-icon--mustard"><svg class="i" aria-hidden="true"><use href="#i-live"/></svg></span>
+            <p>The account trades automatically based on signals from the Gufo.</p>
+          </li>
+          <li>
+            <span class="how-icon how-icon--orange"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span>
+            <p>Practice money only. <span class="how-fine">The Gufo is not registered as an investment adviser with the SEC or any state, and nothing here is investment advice.</span></p>
+          </li>
+        </ul>
+      </div>
+    </article>
+  </template>
+
+  <!-- Update bridge, gufo-v6 only (delete in gufo-v7): empty, never-shown stand-ins for ids the gufo-v5 app.js
+       still looks up when it starts. A phone's first launch of this page briefly runs that old app.js (see sw.js);
+       without these it stops with an error until the new version reloads the page. No copy, no controls. -->
+  <template id="tpl-risk"></template>
+  <div hidden><span id="open-risk"></span><span id="done-risk"></span><span id="home-risk-name"></span><span id="home-risk-desc"></span><span id="home-risk-glyph"></span></div>
+
+  <noscript>
+    <p class="noscript">The Groovy Gufo needs JavaScript turned on.</p>
+  </noscript>
+
+  <script src="config.js" defer></script>
+  <script src="trades.js" defer></script>
+  <!-- GG-23: Gufo Lab's demo trade chart (shows nothing in Gufo); its charting library loads only when it opens -->
+  <script src="chart.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

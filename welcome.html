@@ -1,0 +1,567 @@
+<!doctype html>
+<!--
+  Gufo Trader's welcome page (Build 56; Sam, DECISIONS 2026-12-16 10:21). Published in the BETA build only
+  (scripts/publish-pages.sh removes it from Gufo and Gufo Lab), at https://09bensam.github.io/gufo-beta/welcome.html, and
+  never cached by the app's service worker (sw.js). It must work in plain Safari: one static page, no build step.
+
+  Sam's phone shows a QR code of this page with a fresh invite token in the address's fragment (#t=<token>; the
+  fragment never reaches any server log). The guest types her FULL name (Build 58; Sam, DECISIONS 2026-12-16 14:21:
+  "every test account would be just tied to somebody's real full name"); the page asks gufoApiBase's
+  /api/push/invite-redeem {token, name}, and the server, which keeps the curated invitee list (server code only), answers
+  her greeting and her own invite code. The page then shows the install steps.
+  Build 58 (Sam approved s3's "keep the code as the hidden key, but stop making people see or type it"): the code goes
+  to the app she installs through the only carrier iOS has (home-screen apps don't share Safari's storage), the address
+  the home-screen icon opens, in its FRAGMENT: (a) this page's address becomes ./#invite=<code>, and (b) the manifest
+  link points at a copy of the app's own manifest whose start_url carries the same fragment, whichever iOS takes. The
+  app (app.js, Gufo Trader only) checks it as its first slide would, saves it and clears the address. The code is still
+  shown, smaller, with a Copy button, in case the app asks for it. The token and the code are never logged or sent
+  anywhere.
+  Build 61 (Android; Josh Streeter's Samsung foldable with Chrome): the install steps follow the phone. iPhone: the steps
+  above, exactly. Android: a big "Install Gufo Trader" button when Chrome offers its install prompt
+  (beforeinstallprompt), and the written steps for Chrome (the ⋮ menu) and Samsung Internet (the ≡ menu), plus "open it
+  in Chrome first" for a page opened inside another app. A phone it can't tell: both, under headings. Android's
+  home-screen apps share the browser's storage for this site (iOS's don't), so on any phone but an iPhone the code also
+  waits in this site's storage (PENDING_KEY, with the time) for the app to check and delete (app.js takePendingInvite;
+  ignored after 7 days). On an iPhone nothing is kept on the phone by this page, as before. (b)'s manifest swap is done
+  on an iPhone only (below, pointManifest).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Welcome to the Gufo</title>
+  <meta name="description" content="Gufo Trader: your invite. Practice money only.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1E1433">
+  <meta name="color-scheme" content="dark">
+  <!-- "Add to Home Screen" from here makes the app itself: Gufo Trader, its icon, its start address (the manifest's
+       start_url, /gufo-beta/; once she is welcomed, the address bar reads ./#invite=<her code>, and on an iPhone the
+       start_url too, below). -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Gufo Trader">
+  <meta name="application-name" content="Gufo Trader">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="referrer" content="no-referrer">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* The app's look (styles.css), as a plain scrolling page: the app's body is a fixed frame with its own scroller. */
+    body.wl {
+      position: static;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: auto;
+    }
+    .wl-main {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: calc(12px + var(--safe-top)) max(var(--gutter), var(--safe-right)) 0 max(var(--gutter), var(--safe-left));
+    }
+    .wl-main .screen { padding-bottom: calc(24px + var(--safe-bottom)); }
+    .wl-main .title { font-size: clamp(36px, 10.5vw, 48px); }
+
+    .wl-done { justify-content: flex-start; }
+    .wl-done .hero { padding-top: 0; }
+    .wl-owl-sm { height: clamp(92px, 15vh, 140px); animation: bob 5.5s ease-in-out infinite; }
+    .wl-steps { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 12px; }
+    .wl-step {
+      display: grid;
+      grid-template-columns: 30px 1fr;
+      column-gap: 12px;
+      align-items: start;
+      padding: 14px 16px;
+      border-radius: var(--r-md);
+      background: var(--cream-06);
+      border: 1px solid var(--cream-10);
+    }
+    .wl-num {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      background: var(--mustard);
+      color: var(--night-1);
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .wl-step p { font-size: 16.5px; line-height: 1.45; color: var(--cream); }
+    .wl-step b { font-weight: 800; }
+    .wl-step .i { width: 20px; height: 20px; vertical-align: -4px; color: var(--teal-hi); }
+    .wl-sub { margin-top: 3px; font-size: 14.5px; color: var(--cream-64) !important; }
+    .wl-app { width: 22px; height: 22px; border-radius: 6px; vertical-align: -5px; }
+    /* The code, as a fallback only (Build 58): the app gets it from the address, so it is small and quiet. */
+    .wl-fallback { margin-top: 22px; }
+    .wl-fallback-say { font-size: 14.5px; line-height: 1.4; color: var(--cream-64); text-align: center; }
+    .wl-fallback-say .i { width: 17px; height: 17px; vertical-align: -3px; color: var(--cream-64); }
+    .wl-code-row { margin-top: 8px; display: flex; align-items: stretch; gap: 10px; }
+    .wl-code {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: grid;
+      place-items: center;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: rgba(233, 162, 59, 0.08);
+      border: 1px solid rgba(233, 162, 59, 0.4);
+      color: var(--mustard-hi);
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: 0.04em;
+      text-align: center;
+      overflow-wrap: anywhere;
+      -webkit-user-select: all;
+      user-select: all;
+      -webkit-touch-callout: default;
+    }
+    .wl-copy { flex: none; width: auto; min-height: 44px; padding: 8px 14px; border-radius: 12px; font-size: 15px; gap: 6px; }
+    .wl-copy .i { width: 18px; height: 18px; }
+    .wl-copied { margin-top: 6px; font-size: 14px; text-align: center; color: var(--teal-hi) !important; }
+    .wl-oops .lead { text-align: center; }
+    /* Build 61: the install steps by phone (data-os); headings only when both show (a phone it can't tell). */
+    .wl-os-head {
+      margin: 24px 0 0;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cream-64);
+    }
+    .wl-os-head:not([hidden]) ~ .wl-steps { margin-top: 10px; }
+    .wl-install { margin-top: 22px; }
+    .wl-os-head:not([hidden]) ~ .wl-install { margin-top: 12px; }
+    .wl-install .btn .i { width: 22px; height: 22px; }
+    .wl-or { margin-top: 12px; text-align: center; }
+    .wl-install:not([hidden]) ~ .wl-steps { margin-top: 10px; }
+    .wl-installed { margin-top: 14px; text-align: center; color: var(--teal-hi) !important; }
+    .wl-step .wl-sub b { font-weight: 800; color: var(--cream); }
+    .wl-step .wl-sub .i { width: 18px; height: 18px; vertical-align: -4px; }
+    .wl-hint { margin-top: 14px; font-size: 14.5px; line-height: 1.45; color: var(--cream-64); }
+    .wl-hint b { font-weight: 800; color: var(--cream); }
+    .wl-hint .i { width: 18px; height: 18px; vertical-align: -4px; color: var(--teal-hi); }
+  </style>
+</head>
+<body class="wl">
+
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3.5v11"/><path d="M8 7.5l4-4 4 4"/><path d="M8.5 10.5H7A1.5 1.5 0 0 0 5.5 12v7A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-1.5"/></symbol>
+    <symbol id="i-add" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7"/><path d="M8.5 12h7"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4"/><path d="M10.4 12.6L20 3"/><path d="M15.5 7.5l3 3"/><path d="M17.8 5.2l2.2 2.2"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4.5 7h15"/><path d="M4.5 12h15"/><path d="M4.5 17h15"/></symbol>
+    <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 16.5v2A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-2"/></symbol>
+  </svg>
+
+  <main class="wl-main">
+
+    <!-- 1. Her name -->
+    <section class="screen screen--welcome" id="wl-ask">
+      <div class="hero">
+        <img class="owl owl--hero" src="img/gufo.png" alt="The Gufo, a rainbow crayon owl, winking">
+      </div>
+      <h1 class="title" data-focus tabindex="-1">Welcome to the Gufo!</h1>
+      <form class="invite" id="wl-form" novalidate autocomplete="off">
+        <label class="sr-only" for="wl-name">Your full name</label>
+        <input class="field" id="wl-name" name="name" type="text" placeholder="First and last name"
+               autocomplete="name" autocapitalize="words" autocorrect="off" spellcheck="false"
+               enterkeyhint="go" maxlength="40" aria-describedby="wl-error">
+        <p class="field-error" id="wl-error" role="alert" hidden></p>
+        <button class="btn btn--primary" type="submit" id="wl-go">
+          <span class="spinner" aria-hidden="true" hidden></span>
+          <span data-busy-label="idle">Continue</span>
+          <span data-busy-label="busy" hidden>Checking&hellip;</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- 2. A bad, expired or used invite -->
+    <section class="screen screen--welcome wl-oops" id="wl-expired" hidden>
+      <div class="hero">
+        <img class="owl owl--hero" src="img/gufo.png" alt="The Gufo, a rainbow crayon owl, winking">
+      </div>
+      <h1 class="h1 center" id="wl-expired-title" data-focus tabindex="-1">This invite has expired.</h1>
+      <p class="lead">Ask Sam for a fresh QR code.</p>
+      <div class="invite" aria-hidden="true"></div>
+    </section>
+
+    <!-- 3. Welcome: the install steps (the app gets her code from this page's address), and her code as a fallback -->
+    <section class="screen wl-done" id="wl-done" hidden>
+      <div class="hero">
+        <img class="owl wl-owl-sm" src="img/gufo.png" alt="">
+      </div>
+      <h1 class="title" data-focus tabindex="-1">Welcome, <span id="wl-display"></span>!</h1>
+      <!-- iPhone (Build 58's steps, exactly). data-os: which phone a block is for; the script shows the one for this
+           phone, or both, with their data-os-head headings, on a phone it can't tell. -->
+      <div class="wl-os" data-os="ios">
+        <h2 class="wl-os-head" data-os-head hidden>On iPhone</h2>
+        <ol class="wl-steps">
+          <li class="wl-step">
+            <span class="wl-num" aria-hidden="true">1</span>
+            <div>
+              <p>Tap <b>Share</b> <svg class="i" aria-hidden="true"><use href="#i-share"/></svg>, then <b>&ldquo;Add to Home Screen&rdquo;</b> <svg class="i" aria-hidden="true"><use href="#i-add"/></svg>.</p>
+              <p class="wl-sub">It&rsquo;ll be called Gufo Trader.</p>
+            </div>
+          </li>
+          <li class="wl-step">
+            <span class="wl-num" aria-hidden="true">2</span>
+            <div>
+              <p>Open <b>Gufo Trader</b> <img class="wl-app" src="icons/icon-192.png" alt=""> from your Home Screen.</p>
+              <p class="wl-sub">It walks you through the rest (about 10 minutes, practice money only).</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+      <!-- Android (Build 61): Chrome's own install prompt behind a big button when Chrome offers it (#wl-install-box),
+           and the written steps either way: Chrome's ⋮ menu, Samsung Internet's ≡ menu, and "open it in Chrome first"
+           for a page opened inside another app (a message, the camera's preview). -->
+      <div class="wl-os" data-os="android" hidden>
+        <h2 class="wl-os-head" data-os-head hidden>On Android</h2>
+        <div class="wl-install" id="wl-install-box" hidden>
+          <button class="btn btn--primary" type="button" id="wl-install">
+            <svg class="i" aria-hidden="true"><use href="#i-install"/></svg><span>Install Gufo Trader</span>
+          </button>
+          <p class="wl-sub wl-or">Or from the browser&rsquo;s menu:</p>
+        </div>
+        <p class="wl-sub wl-installed" id="wl-installed" role="status" hidden>Added &check; Now open Gufo Trader from your Home screen.</p>
+        <ol class="wl-steps">
+          <li class="wl-step">
+            <span class="wl-num" aria-hidden="true">1</span>
+            <div>
+              <p>In <b>Chrome</b>: tap <svg class="i" aria-hidden="true"><use href="#i-dots"/></svg><span class="sr-only">the three-dot menu</span> (top right), scroll down, tap <b>&ldquo;Add to Home screen&rdquo;</b> or <b>&ldquo;Install app&rdquo;</b>, then <b>Install</b>.</p>
+              <p class="wl-sub">In Samsung Internet: tap <svg class="i" aria-hidden="true"><use href="#i-menu"/></svg><span class="sr-only">the menu</span> (bottom right), then <b>&ldquo;Add page to&rdquo;</b> &rarr; <b>&ldquo;Home screen&rdquo;</b>.</p>
+              <p class="wl-sub">It&rsquo;ll be called Gufo Trader.</p>
+            </div>
+          </li>
+          <li class="wl-step">
+            <span class="wl-num" aria-hidden="true">2</span>
+            <div>
+              <p>Open <b>Gufo Trader</b> <img class="wl-app" src="icons/icon-192.png" alt=""> from your Home screen.</p>
+              <p class="wl-sub">It walks you through the rest (about 10 minutes, practice money only).</p>
+            </div>
+          </li>
+        </ol>
+        <p class="wl-hint">Not in the menu? This page may be open inside another app (a message, the camera). Open this page in <b>Chrome</b> first: tap <svg class="i" aria-hidden="true"><use href="#i-dots"/></svg><span class="sr-only">the three-dot menu</span> &rarr; <b>&ldquo;Open in Chrome&rdquo;</b>.</p>
+      </div>
+      <div class="wl-fallback">
+        <p class="wl-fallback-say"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg> If the app asks for a code:</p>
+        <div class="wl-code-row">
+          <span class="wl-code" id="wl-code"></span>
+          <button class="btn btn--secondary wl-copy" type="button" id="wl-copy">
+            <svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span id="wl-copy-label">Copy</span>
+          </button>
+        </div>
+        <p class="wl-sub wl-copied" id="wl-copied" role="status" hidden></p>
+      </div>
+    </section>
+
+  </main>
+
+  <noscript>
+    <p class="noscript">Gufo Trader needs JavaScript turned on.</p>
+  </noscript>
+
+  <script src="config.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var MSG = {
+        name: 'We don’t have that name on the list. Type your full name, or check with Sam.',
+        empty: 'Enter your full name.',
+        rate: 'Too many tries. Ask Sam for a fresh QR code.',
+        retry: 'Couldn’t check just now. Try again in a moment.'
+      };
+      var cfg = window.GUFO_CONFIG || {};
+      // The Gufo's server (config.js gufoApiBase): https only (or http://127.0.0.1 for a local walk).
+      var base = (function () {
+        var raw = typeof cfg.gufoApiBase === 'string' ? cfg.gufoApiBase.trim().replace(/\/+$/, '') : '';
+        try {
+          var u = new URL(raw);
+          if (u.protocol === 'https:' || (u.protocol === 'http:' && u.hostname === '127.0.0.1')) return raw;
+        } catch (e) { /* not an address */ }
+        return '';
+      })();
+      var found = /^#t=([A-Za-z0-9_-]{22})$/.exec(window.location.hash || '');
+      var token = found ? found[1] : '';
+      var code = '';
+      // The app's manifest, as this page links it (absolute now, before the address changes below).
+      var manifestLink = document.querySelector('link[rel="manifest"]');
+      var manifestHref = manifestLink ? manifestLink.href : '';
+
+      function $(id) { return document.getElementById(id); }
+
+      function show(id) {
+        ['wl-ask', 'wl-expired', 'wl-done'].forEach(function (v) { $(v).hidden = v !== id; });
+        window.scrollTo(0, 0);
+        var heading = $(id).querySelector('[data-focus]');
+        if (heading) { try { heading.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+      }
+
+      function oops(used) {
+        $('wl-expired-title').textContent = used ? 'This invite has already been used.' : 'This invite has expired.';
+        show('wl-expired');
+      }
+
+      /* Build 61: which phone, for the install steps. iOS as app.js isIos tells it (an iPad says it is a Mac, with
+         touch); Android by its user agent; anything else (a computer, a phone it can't tell) gets both sets of steps. */
+      var ua = navigator.userAgent || '';
+      var IOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var ANDROID = !IOS && /Android/i.test(ua);
+      (function () {
+        var both = !IOS && !ANDROID;
+        var mine = IOS ? 'ios' : 'android';
+        Array.prototype.forEach.call(document.querySelectorAll('[data-os]'), function (el) {
+          el.hidden = !both && el.getAttribute('data-os') !== mine;
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-os-head]'), function (el) { el.hidden = !both; });
+      })();
+
+      /* Build 61, Android: Chrome offers its own install prompt (beforeinstallprompt) once the app can be installed. The
+         page keeps it, so Chrome shows no install bar of its own before she is welcomed, and the welcome shows a big
+         "Install Gufo Trader" button that opens it. The button goes after a tap (the prompt works once), and the
+         written steps stay under it either way; "Added" shows once Chrome says the app is installed. Safari never
+         fires it, so an iPhone never sees the button. */
+      var installPrompt = null;
+      var installed = false;
+
+      function paintInstall() {
+        $('wl-install-box').hidden = !installPrompt || installed;
+        $('wl-installed').hidden = !installed;
+      }
+
+      window.addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault();
+        installPrompt = event;
+        paintInstall();
+      });
+
+      window.addEventListener('appinstalled', function () {
+        installPrompt = null;
+        installed = true;
+        paintInstall();
+      });
+
+      $('wl-install').addEventListener('click', function () {
+        var offer = installPrompt;
+        if (!offer) return;
+        installPrompt = null;
+        paintInstall();
+        var choice;
+        try {
+          var shown = offer.prompt();
+          choice = offer.userChoice || shown;
+        } catch (e) {
+          choice = null; // the written steps remain
+        }
+        Promise.resolve(choice).then(function (c) {
+          if (c && c.outcome === 'accepted') { installed = true; paintInstall(); }
+        }, function () { /* dismissed or failed: the written steps remain */ });
+      });
+
+      if (!token) { oops(false); return; }
+
+      var form = $('wl-form');
+      var input = $('wl-name');
+      var error = $('wl-error');
+      var button = $('wl-go');
+      var busy = false;
+
+      function setBusy(on) {
+        busy = on;
+        button.disabled = on;
+        button.setAttribute('aria-busy', on ? 'true' : 'false');
+        button.querySelector('.spinner').hidden = !on;
+        Array.prototype.forEach.call(button.querySelectorAll('[data-busy-label]'), function (el) {
+          el.hidden = el.getAttribute('data-busy-label') !== (on ? 'busy' : 'idle');
+        });
+      }
+
+      function fieldError(text) {
+        error.textContent = text;
+        error.hidden = false;
+        input.classList.remove('is-invalid');
+        void input.offsetWidth;
+        input.classList.add('is-invalid');
+        input.setAttribute('aria-invalid', 'true');
+      }
+
+      input.addEventListener('input', function () {
+        if (error.hidden) return;
+        error.hidden = true;
+        input.classList.remove('is-invalid');
+        input.removeAttribute('aria-invalid');
+      });
+
+      function ask(name) {
+        var controller = typeof AbortController === 'function' ? new AbortController() : null;
+        var timer = controller ? window.setTimeout(function () { controller.abort(); }, 15000) : 0;
+        var request;
+        try {
+          request = window.fetch(base + '/api/push/invite-redeem', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: token, name: name }),
+            cache: 'no-store',
+            credentials: 'omit',
+            referrerPolicy: 'no-referrer',
+            signal: controller ? controller.signal : undefined
+          });
+        } catch (e) {
+          request = Promise.reject(e);
+        }
+        return request.then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (body) {
+            return { status: res.status, body: body && typeof body === 'object' ? body : {} };
+          });
+        }, function () { return { status: 0, body: {} }; }).then(function (r) {
+          window.clearTimeout(timer);
+          return r;
+        });
+      }
+
+      /* Build 58: her code goes to the app she installs, so she never types it. iOS home-screen apps don't share
+         Safari's storage; the only carrier is the address the home-screen icon opens, so the code rides in its
+         FRAGMENT (never sent to any server, never in a log), whichever address iOS takes for "Add to Home Screen":
+         (a) this page's own address, and (b) the manifest's start_url. */
+      function handOver(inviteCode) {
+        var frag = '#invite=' + encodeURIComponent(inviteCode);
+        // (a) The token has done its job: off the address bar. The address becomes the app's own (/gufo-beta/) with
+        // her code in the fragment.
+        try { window.history.replaceState(null, '', './' + frag); } catch (e) { /* ignore */ }
+        if (IOS) pointManifest(frag); // (b): an iPhone only (Build 61, below)
+        else keepPending(inviteCode); // (c): every other phone
+      }
+
+      /* (c) Build 61: an Android home-screen app (Chrome's, Samsung Internet's) shares this site's storage with the
+         browser, so the code waits there for the app: PENDING_KEY (Gufo Trader's own storage prefix), with the time it
+         was left. The app checks it as it would a code in its address, and deletes it once the check answers (app.js
+         takePendingInvite; it ignores one over 7 days old). Not on an iPhone: its home-screen apps can't read Safari's
+         storage, so it would only sit there. */
+      var PENDING_KEY = 'gufo.beta.pending-invite.v1';
+      function keepPending(inviteCode) {
+        try {
+          window.localStorage.setItem(PENDING_KEY, JSON.stringify({ code: inviteCode, at: Date.now() }));
+        } catch (e) { /* storage blocked: (a) and the Copy button remain */ }
+      }
+
+      // (b) The manifest link points at a copy of the app's own manifest (fetched as linked: nothing of hers is sent)
+      // whose start_url carries the fragment, as a data: address. Every address in it is made absolute (a data:
+      // manifest has no base). If anything fails, the plain manifest stays and (a) still holds.
+      // An iPhone only (Build 61). Chrome's own installability check found no fault with it (Android user agent,
+      // before and after a welcome), but Android needs no swap ((c) carries the code), and Chrome on Android builds its
+      // home-screen app (a WebAPK) by sending the manifest, start_url included, to Google's server: her code would
+      // leave the phone.
+      function pointManifest(frag) {
+        if (!manifestLink || !manifestHref || typeof window.fetch !== 'function') return;
+        window.fetch(manifestHref, { cache: 'no-store', credentials: 'omit' }).then(function (res) {
+          return res.ok ? res.json() : null;
+        }).then(function (m) {
+          if (!m || typeof m !== 'object' || Array.isArray(m)) return;
+          var abs = function (u) { return new URL(u, manifestHref); };
+          var start = abs(typeof m.start_url === 'string' ? m.start_url : './');
+          if (start.origin !== window.location.origin) return;
+          start.hash = '';
+          var startPlain = start.href;
+          m.id = typeof m.id === 'string' ? abs(m.id).href : startPlain; // the same app identity as the plain manifest
+          m.start_url = startPlain + frag;
+          m.scope = abs(typeof m.scope === 'string' ? m.scope : './').href;
+          if (Array.isArray(m.icons)) {
+            m.icons = m.icons.filter(function (i) { return i && typeof i.src === 'string'; }).map(function (i) {
+              var copy = {};
+              Object.keys(i).forEach(function (k) { copy[k] = i[k]; });
+              copy.src = abs(i.src).href;
+              return copy;
+            });
+          }
+          manifestLink.setAttribute('href', 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(m)));
+        }).catch(function () { /* the plain manifest stays */ });
+      }
+
+      function welcome(display, inviteCode) {
+        code = inviteCode;
+        $('wl-display').textContent = display;
+        $('wl-code').textContent = inviteCode;
+        handOver(inviteCode);
+        token = '';
+        show('wl-done');
+      }
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (busy) return;
+        var name = input.value.trim().slice(0, 40);
+        if (!name) { fieldError(MSG.empty); input.focus(); return; }
+        if (!base || typeof window.fetch !== 'function') { fieldError(MSG.retry); return; }
+        setBusy(true);
+        ask(name).then(function (r) {
+          setBusy(false);
+          var b = r.body;
+          if (r.status === 200 && typeof b.display === 'string' && b.display && typeof b.code === 'string' && b.code) {
+            input.blur();
+            welcome(b.display.slice(0, 40), b.code.slice(0, 32));
+          } else if (r.status === 410) {
+            input.blur();
+            oops(b.error === 'used');
+          } else if (r.status === 404) {
+            fieldError(MSG.name);
+            input.focus();
+          } else {
+            fieldError(r.status === 429 ? MSG.rate : r.status === 400 ? MSG.empty : MSG.retry);
+          }
+        });
+      });
+
+      // Copy: the clipboard where the browser allows it, else the old way; else she can press and hold the code.
+      function legacyCopy(text) {
+        var area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.top = '-1000px';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        area.setSelectionRange(0, text.length);
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(area);
+        return ok;
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext) {
+          return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopy(text); });
+        }
+        return Promise.resolve(legacyCopy(text));
+      }
+
+      var copiedTimer = 0;
+      $('wl-copy').addEventListener('click', function () {
+        if (!code) return;
+        copyText(code).then(function (ok) {
+          var note = $('wl-copied');
+          note.textContent = ok ? 'Copied. Paste it into Gufo Trader.' : 'Press and hold the code to copy it.';
+          note.hidden = false;
+          $('wl-copy-label').textContent = ok ? 'Copied' : 'Copy';
+          window.clearTimeout(copiedTimer);
+          copiedTimer = window.setTimeout(function () { $('wl-copy-label').textContent = 'Copy'; }, 2500);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

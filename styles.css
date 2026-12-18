@@ -1,0 +1,2313 @@
+/* The Groovy Gufo: prototype styles. Phone first, no frameworks. */
+
+:root {
+  --night-1: #1E1433;
+  --night-2: #2B1A47;
+  --night-3: #382460;
+  --cream: #FFF3DC;
+  --cream-80: rgba(255, 243, 220, 0.82);
+  --cream-64: rgba(255, 243, 220, 0.66);
+  --cream-40: rgba(255, 243, 220, 0.42);
+  --cream-24: rgba(255, 243, 220, 0.24);
+  --cream-16: rgba(255, 243, 220, 0.16);
+  --cream-10: rgba(255, 243, 220, 0.10);
+  --cream-06: rgba(255, 243, 220, 0.06);
+  --mustard: #E9A23B;
+  --mustard-hi: #F3B550;
+  --orange: #D9622B;
+  --orange-hi: #EE7A43;
+  --teal: #2A9D8F;
+  --teal-hi: #4FC3B3;
+  --red: #D94A5C;
+  --red-hi: #F2667A;
+
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Shrikhand", Georgia, "Times New Roman", serif;
+
+  --gutter: 20px;
+  --maxw: 520px;
+  --r-lg: 22px;
+  --r-md: 16px;
+  --shadow: 0 12px 30px rgba(9, 4, 20, 0.34);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+@media (max-width: 359px) {
+  :root { --gutter: 16px; }
+}
+
+/* ---------- Base ---------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  height: 100%;
+  background: var(--night-1);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* iPhone home-screen app, bottom band fix.
+   iOS 26 gives an installed web app with viewport-fit=cover and a black-translucent status bar a viewport
+   one status-bar height SHORT whenever the document is no taller than that short viewport (WebKit bug 301108).
+   Our body is position: fixed and html is height: 100%, so the document was always "short": everything
+   (page gradient, tab bar) stopped above the bottom edge and iOS filled the strip below with the root
+   background colour (night-1, darker than the bottom of the gradient). Making the root at least
+   screen-tall gets the full viewport back; the 100lvh cap keeps the page from scrolling. */
+@media (display-mode: standalone) {
+  html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px))); }
+}
+
+/* Belt and braces: if iOS still leaves a strip, colour it like the page bottom behind it
+   (gradient end on setup screens; night-1 under the tab bar, as before). */
+html.is-onboarding { background-color: var(--night-2); }
+
+body {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  font-family: var(--font-ui);
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--cream);
+  background:
+    radial-gradient(120% 55% at 50% -8%, rgba(233, 162, 59, 0.16), transparent 62%),
+    radial-gradient(90% 50% at 100% 105%, rgba(217, 98, 43, 0.12), transparent 60%),
+    linear-gradient(180deg, var(--night-1) 0%, var(--night-2) 100%);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input, textarea {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+img { -webkit-user-drag: none; }
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+p, h1, h2, h3, ul, ol, dl, dd, figure { margin: 0; }
+
+[hidden] { display: none !important; }
+
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.i {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.center { text-align: center; }
+.nowrap { white-space: nowrap; }
+
+:focus { outline: none; }
+:focus-visible {
+  outline: 3px solid var(--teal-hi);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+[tabindex="-1"]:focus,
+[tabindex="-1"]:focus-visible { outline: none; }
+
+/* ---------- App shell ---------- */
+
+.shell {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  flex: none;
+  position: relative;
+  z-index: 2;
+  padding-top: var(--safe-top);
+  padding-left: max(var(--gutter), var(--safe-left));
+  padding-right: max(var(--gutter), var(--safe-right));
+  transition: box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.topbar.is-scrolled {
+  background-color: rgba(30, 20, 51, 0.88);
+  box-shadow: 0 1px 0 var(--cream-10), 0 8px 24px rgba(9, 4, 20, 0.3);
+}
+
+.topbar-inner {
+  height: 56px;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.topbar-left { grid-column: 1; justify-self: start; display: flex; align-items: center; min-width: 0; }
+.steps { grid-column: 2; }
+.topbar-right { grid-column: 3; justify-self: end; display: flex; align-items: center; }
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 48px;
+  min-width: 48px;
+  margin-left: -10px;
+  padding: 0 12px 0 4px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--cream-80);
+  font-size: 17px;
+  font-weight: 600;
+}
+.back .i { width: 26px; height: 26px; }
+.back:active { background: var(--cream-06); color: var(--cream); }
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.wordmark-owl {
+  height: 34px;
+  width: auto;
+}
+.wordmark-text {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-synthesis: none;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--mustard);
+  letter-spacing: 0.01em;
+  padding-top: 2px;
+}
+
+.proto-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(233, 162, 59, 0.55);
+  background: rgba(233, 162, 59, 0.1);
+  color: var(--mustard);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* step indicator */
+.steps { display: flex; align-items: center; gap: 6px; }
+.steps span {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--cream-16);
+  transition: width 0.3s var(--ease), background-color 0.3s ease;
+}
+.steps span.is-done { background: var(--cream-64); }
+.steps span.is-current { width: 24px; background: var(--mustard); }
+
+/* inner scroll area: the only thing that scrolls */
+.scroller {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  padding-left: max(var(--gutter), var(--safe-left));
+  padding-right: max(var(--gutter), var(--safe-right));
+}
+
+.screen {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 12px 0 28px;
+  display: flex;
+  flex-direction: column;
+}
+
+.shell.is-onboarding .screen {
+  padding-bottom: calc(20px + var(--safe-bottom));
+}
+
+.screen--tab > * + * { margin-top: 14px; }
+
+.screen.is-enter-fwd { animation: enter-fwd 0.3s var(--ease) both; }
+.screen.is-enter-back { animation: enter-back 0.3s var(--ease) both; }
+.screen.is-enter-fade { animation: enter-fade 0.24s ease both; }
+
+@keyframes enter-fwd {
+  from { opacity: 0; transform: translateX(22px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes enter-back {
+  from { opacity: 0; transform: translateX(-22px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes enter-fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* content block that takes the free space and sits centered in it */
+.stage {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.actions {
+  margin-top: auto;
+  padding-top: 28px;
+  display: grid;
+  gap: 12px;
+}
+
+/* ---------- Type ---------- */
+
+.title, .h1, .lead, .how-title, .how-lead, .sheet-title, .btn span, .perf-title { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-synthesis: none;
+  font-size: clamp(38px, 11.5vw, 50px);
+  line-height: 1.08;
+  text-align: center;
+  color: var(--cream);
+  letter-spacing: 0.005em;
+  text-shadow: 2px 3px 0 var(--orange), 4px 6px 0 rgba(42, 157, 143, 0.85);
+  margin-top: 6px;
+}
+
+.h1 {
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--cream);
+}
+
+.lead {
+  margin-top: 10px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--cream-64);
+}
+
+.eyebrow {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 16px;
+  padding: 6px 14px 6px 12px;
+  border-radius: 999px;
+  background: var(--cream-06);
+  border: 1px solid var(--cream-10);
+  color: var(--mustard);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.eyebrow .i { width: 16px; height: 16px; stroke-width: 2.4; }
+/* quiet caption under the pill */
+.eyebrow-note {
+  margin-top: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--cream-40);
+}
+
+.fineprint {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--cream-40);
+  text-align: center;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 22px;
+  border: 0;
+  border-radius: 18px;
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: 0.005em;
+  text-align: center;
+  transition: transform 0.12s ease, background-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+.btn:active { transform: scale(0.98); }
+.btn:disabled { cursor: default; }
+a.btn {
+  text-decoration: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* small text link under a main button (an <a> to Alpaca) */
+.text-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: 0.3em;
+  min-height: 44px;
+  margin-top: -4px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  color: var(--cream-64);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.text-link-em {
+  color: var(--mustard);
+  font-weight: 750;
+  text-decoration: underline;
+  text-decoration-color: rgba(233, 162, 59, 0.45);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.text-link:active { background: var(--cream-06); }
+
+.btn--primary {
+  color: var(--night-1);
+  background: linear-gradient(180deg, var(--mustard-hi), var(--mustard));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 24px rgba(233, 162, 59, 0.22);
+}
+.btn--primary:active { background: #D8922E; }
+
+.btn--tall { min-height: 64px; font-size: 17.5px; }
+.btn--tall .i { width: 22px; height: 22px; stroke-width: 2.2; }
+
+.btn--secondary {
+  color: var(--cream);
+  background: var(--cream-06);
+  border: 1.5px solid var(--cream-24);
+}
+.btn--secondary:active { background: var(--cream-10); }
+
+/* ---------- Tags and badges ---------- */
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.tag--draft {
+  color: var(--night-1);
+  background: var(--cream-80);
+  transform: rotate(-2deg);
+}
+.tag--ref { color: var(--orange-hi); background: rgba(217, 98, 43, 0.14); border: 1px solid rgba(238, 122, 67, 0.4); margin-bottom: 8px; display: flex; width: max-content; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  vertical-align: 2px;
+  white-space: nowrap;
+}
+.badge--paper { color: var(--night-1); background: var(--teal-hi); }
+
+/* ---------- Owl + hero ---------- */
+
+.owl { display: block; width: auto; max-width: 100%; }
+
+.hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding-top: 6px;
+  isolation: isolate;
+}
+/* 70s sunset arcs behind the owl */
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: 4%;
+  width: min(94%, 360px);
+  aspect-ratio: 2 / 1;
+  transform: translateX(-50%);
+  background: radial-gradient(farthest-side at 50% 100%,
+    transparent 0 40%,
+    var(--teal) 40.5% 53%,
+    transparent 53.5% 59%,
+    var(--mustard) 59.5% 72%,
+    transparent 72.5% 78%,
+    var(--orange) 78.5% 91%,
+    transparent 91.5%);
+  opacity: 0.32;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+}
+/* soft warm glow */
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 10% 15%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(233, 162, 59, 0.22), transparent);
+  filter: blur(6px);
+}
+
+.owl--hero {
+  height: clamp(150px, 31vh, 290px);
+  animation: bob 5.5s ease-in-out infinite;
+}
+
+.hero--small .owl--done {
+  height: clamp(120px, 22vh, 200px);
+  animation: bob 5.5s ease-in-out infinite;
+}
+.hero--small::before { width: min(80%, 280px); }
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(-1.2deg); }
+}
+
+/* ---------- Welcome ---------- */
+
+.screen--welcome { justify-content: center; }
+.screen--welcome .hero { margin-top: auto; }
+
+.invite {
+  margin-top: auto;
+  padding-top: 28px;
+  display: grid;
+  gap: 12px;
+}
+
+.field {
+  width: 100%;
+  min-height: 58px;
+  padding: 0 18px;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--cream-24);
+  background: rgba(255, 243, 220, 0.07);
+  color: var(--cream);
+  font: inherit;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-align: center;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.field::placeholder {
+  color: var(--cream-40);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.field:focus {
+  outline: none;
+  border-color: var(--mustard);
+  box-shadow: 0 0 0 4px rgba(233, 162, 59, 0.2);
+}
+.field.is-invalid {
+  border-color: var(--orange-hi);
+  animation: shake 0.36s ease;
+}
+.field-error {
+  margin-top: -4px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--orange-hi);
+  text-align: center;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-7px); }
+  50% { transform: translateX(6px); }
+  75% { transform: translateX(-3px); }
+}
+
+/* ---------- How the Gufo trades ---------- */
+
+.how { display: flex; flex-direction: column; align-items: flex-start; }
+.how-top {
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.how .tag--draft { margin: 6px 0 2px 2px; }
+/* in setup, a little owl sits top-right of the slide */
+.screen--how .how-top::after {
+  content: "";
+  flex: none;
+  width: 96px;
+  height: 116px;
+  background: url("img/gufo.png") center bottom / contain no-repeat;
+  animation: bob 5.5s ease-in-out infinite;
+}
+.how-title {
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+.how-lead {
+  margin-top: 12px;
+  font-size: 21px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--mustard);
+}
+.how-list {
+  list-style: none;
+  padding: 0;
+  margin-top: 22px;
+  display: grid;
+  gap: 18px;
+  width: 100%;
+}
+.how-list li {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 14px;
+  align-items: center;
+}
+.how-list p { font-size: 17px; line-height: 1.45; color: var(--cream-80); }
+.how-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+}
+.how-icon--mustard { background: rgba(233, 162, 59, 0.15); color: var(--mustard); }
+.how-icon--teal { background: rgba(42, 157, 143, 0.18); color: var(--teal-hi); }
+.how-icon--orange { background: rgba(217, 98, 43, 0.17); color: var(--orange-hi); }
+
+/* Gufo Trader (beta) only, Build 43 (tpl-how-beta): the headline leads near the top, then the floating owl beside
+   "How it works" (Build 44), then the points. Gufo and Gufo Lab never get .how--beta.
+   Build 44 (Sam, 2026-12-15): the headline is exactly two lines, "Through bull markets and bear," (cream) and "the Gufo
+   always stays groovy." (mustard), each on ONE line. The longer, line 1, is about 14.3em wide in SF at this weight
+   (14.5 to 14.9em below 20px), so --how-fit (the screen's text width / 15.4, about 5% spare) keeps it on one line:
+   22.7px at 390px wide, 21.8px at 375, 18.7px at 320. Only if even that can't fit (a font far wider than SF) does a
+   line wrap, balanced.
+   Build 45 (Sam, 2026-12-15: "go back to the old font size ... do it in an offset"): Build 43's size again (31px; 27px
+   and 24px on shorter phones, below), no fluid sizing. "Through bull markets and bear," is left-aligned (cream) and
+   "the Gufo always stays groovy." right-aligned (mustard) on its own block below, a small gap between; either may
+   wrap, balanced, every line keeping its side. The owl and "How it works" row is gone. Each point's text now starts
+   at its icon's top: the first line's capitals sit about 4px below the tile's top edge, not centred on it. */
+html.is-beta .screen--how .stage { justify-content: flex-start; padding-top: clamp(8px, 4vh, 36px); }
+.how-headline {
+  align-self: stretch; /* the full width, so the second part can sit at the right */
+  font-size: 31px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+.how-bull, .how-groove { display: block; text-wrap: balance; }
+.how-bull { text-align: left; }
+.how-groove { margin-top: 0.7em; text-align: right; color: var(--mustard); } /* Sam 12-15: "like half a paragraph break" */
+.how--beta .how-list li { align-items: start; }
+.how--beta .how-list p { margin-top: -2px; }
+.how-fine { display: block; margin-top: 6px; font-size: 14.5px; line-height: 1.45; color: var(--cream-64); }
+/* Build 46 (Sam, 2026-12-15: "keep the header text where it is. Move the bullet points down ... quite a bit, so that
+   the bottom line ... is just a little bit above the 'Sounds Good' button. Then let's add back in the 'How It Works'
+   header to that section without the owl"): .how-body holds "How it works" (Build 43's "How the app works" style,
+   left-aligned, no owl) and the three points. On the setup slide the slot and the article grow to fill the stage, and
+   margin-top: auto pushes .how-body to the bottom, so its last line ("... is investment advice.") sits about 20px
+   above "Sounds good" (the slide's .actions padding, below) on any screen height; where there's no spare room it
+   simply follows the headline, its padding-top the usual gap. About (.card--how) keeps one flowing card. */
+.how-body { width: 100%; padding-top: 26px; }
+.how-subtitle {
+  font-size: 21px;
+  line-height: 1.2;
+  font-weight: 750;
+  color: var(--cream);
+}
+.how--beta .how-list { margin-top: 14px; }
+html.is-beta .screen--how .slot { flex: 1 0 auto; display: flex; flex-direction: column; }
+html.is-beta .screen--how .how--beta { flex: 1 0 auto; }
+/* Build 47 (Sam, 2026-12-15: "I kind of want to center it in between the header section at the top and the 'Sounds
+   Good' button at the bottom"): on the setup slide the "How it works" block is centred in the free space between the
+   headline's bottom and the top of "Sounds good". Equal auto margins (margin-block: auto) share the spare room; the
+   fixed part on each side is the same --how-gap (the block's padding-top above, the slide's .actions padding-top
+   below), so the two gaps match on any height. Where there's no spare room the margins are 0 and both gaps are
+   --how-gap (26px; 20px and 16px on shorter phones, below), so nothing touches or overlaps.
+   And ("the owl ... is kind of floating ... that same effect ... applied to the 'Through bull markets and bear, the
+   Gufo always stays groovy' text"): the whole headline floats on the owl's 5.5s ease-in-out cycle (bob), as a gentle
+   5px rise and fall without the owl's tilt (float-text), which reads better on a full-width line of text. Off under
+   prefers-reduced-motion (Motion preferences, below). About (.card--how) neither centres nor floats. */
+html.is-beta .screen--how { --how-gap: 26px; }
+html.is-beta .screen--how .how-body { margin-block: auto; padding-top: var(--how-gap); }
+html.is-beta .screen--how .actions { padding-top: var(--how-gap); }
+/* Sam 12-15: the two parts float in opposite directions ("when the first block goes up, the second one goes down. They
+   get a little bit farther apart, and they get a little bit closer"), on the 4.6s cycle ("a smidge faster" than 5.5s).
+   Build 53 (Sam, 2026-12-15: "covers a little bit more ground"): 9px each way, up from 5px. */
+html.is-beta .screen--how .how-bull { animation: float-text 4.6s ease-in-out infinite; }
+html.is-beta .screen--how .how-groove { animation: float-text-down 4.6s ease-in-out infinite; }
+@keyframes float-text {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+@keyframes float-text-down {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(9px); }
+}
+
+/* ---------- Connect ---------- */
+
+.link-visual {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 8px;
+  margin: 22px 0 6px;
+}
+.link-node { display: grid; justify-items: center; gap: 8px; }
+.link-node figcaption { font-size: 13.5px; font-weight: 650; color: var(--cream-64); white-space: nowrap; }
+.link-tile {
+  width: 88px;
+  height: 88px;
+  border-radius: 28px;
+  display: grid;
+  place-items: center;
+  background: var(--cream-06);
+  border: 1px solid var(--cream-10);
+  box-shadow: var(--shadow);
+}
+.link-tile img { height: 70px; width: auto; }
+.link-tile--bank { color: var(--cream-80); }
+.link-tile--bank .i { width: 38px; height: 38px; stroke-width: 1.7; }
+.link-line {
+  position: relative;
+  height: 3px;
+  margin-top: 43px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, var(--cream-24) 0 7px, transparent 7px 13px);
+  transition: background 0.3s ease;
+}
+.link-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 38px;
+  height: 38px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--night-2);
+  border: 1.5px solid var(--cream-24);
+  color: var(--cream-64);
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, transform 0.3s var(--ease);
+}
+.link-badge .i { width: 20px; height: 20px; grid-area: 1 / 1; }
+.link-badge .i--check { opacity: 0; stroke-width: 2.6; }
+/* set up but NOT linked: the Alpaca tile turns teal, the line between stays dashed */
+.link-visual.is-setup .link-tile--bank { color: var(--teal-hi); border-color: rgba(79, 195, 179, 0.4); }
+/* linked through Alpaca's sign-in (paper): solid teal line, a check in the middle */
+.link-visual.is-linked .link-tile--bank { color: var(--teal-hi); border-color: rgba(79, 195, 179, 0.4); }
+.link-visual.is-linked .link-line { background: var(--teal-hi); }
+.link-visual.is-linked .link-badge { background: var(--teal); border-color: var(--teal-hi); color: var(--cream); }
+.link-visual.is-linked .link-badge .i--link { opacity: 0; }
+.link-visual.is-linked .link-badge .i--check { opacity: 1; }
+
+.points {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.point {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--cream-06);
+  border: 1px solid var(--cream-10);
+}
+.point .how-icon { width: 44px; height: 44px; border-radius: 14px; }
+.point .how-icon .i { width: 22px; height: 22px; }
+.point-title { font-size: 16px; font-weight: 800; line-height: 1.3; }
+.point-text { margin-top: 2px; font-size: 14.5px; line-height: 1.4; color: var(--cream-64); }
+
+/* the two steps on Connect: link the account, then set Alpaca's Max Margin Multiplier to 4 */
+.connect-steps {
+  margin-top: 10px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--cream-06);
+  border: 1px solid var(--cream-10);
+}
+.connect-steps-list { list-style: none; padding: 0; display: grid; gap: 10px; }
+.connect-steps-list li { display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: start; }
+.connect-steps-list p { padding-top: 2px; font-size: 15px; line-height: 1.4; color: var(--cream-80); }
+.connect-steps-list b { font-weight: 800; color: var(--cream); }
+.step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(233, 162, 59, 0.15);
+  color: var(--mustard);
+  font-size: 14px;
+  font-weight: 800;
+}
+.connect-steps-note { margin: 8px 0 0 38px; font-size: 13.5px; line-height: 1.4; color: var(--cream-64); }
+
+.connected {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 16px;
+  border-radius: var(--r-lg);
+  background: rgba(42, 157, 143, 0.12);
+  border: 1px solid rgba(79, 195, 179, 0.35);
+}
+.connected.is-new { animation: pop 0.42s var(--ease) both; }
+.connected-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--teal);
+  color: var(--cream);
+}
+.connected-icon .i { stroke-width: 2.6; }
+.connected-title { font-size: 18px; font-weight: 800; }
+.connected-title .badge { margin-left: 6px; }
+.connected-sub { margin-top: 2px; font-size: 14.5px; color: var(--cream-64); }
+
+/* friendly "didn't link" line above the Connect button */
+.notice {
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: rgba(217, 98, 43, 0.1);
+  border: 1px solid rgba(238, 122, 67, 0.4);
+  color: var(--cream);
+  font-size: 15.5px;
+  font-weight: 650;
+  line-height: 1.4;
+  text-align: center;
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.94) translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* SnapTrade link (read-only): a small spinner for the busy button and "Checking the link...",
+   and the linked paper account's details */
+.spinner {
+  display: inline-block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2.5px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.btn[aria-busy="true"] { opacity: 0.9; cursor: progress; }
+.connected--checking { background: var(--cream-06); border-color: var(--cream-16); }
+.connected--checking .connected-icon { background: var(--cream-10); color: var(--teal-hi); }
+.connected-detail { margin-top: 4px; font-size: 16px; font-weight: 750; letter-spacing: 0.01em; }
+.text-link--button { width: 100%; border: 0; background: none; }
+.account-detail { margin-top: 8px; font-size: 16px; font-weight: 750; }
+#home-snap-account .card-note { margin-top: 4px; }
+
+/* ---------- Done ---------- */
+
+.screen--done .h1 { margin-top: 8px; }
+.summary { margin-top: 22px; padding: 6px 18px; }
+.summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 54px;
+  padding: 10px 0;
+}
+.summary-row + .summary-row { border-top: 1px solid var(--cream-10); }
+.summary dt { font-size: 15px; color: var(--cream-64); flex: none; }
+.summary dd {
+  font-size: 16px;
+  font-weight: 750;
+  text-align: right;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.summary dd .badge { margin-left: 4px; }
+#done-invite { letter-spacing: 0.08em; }
+
+/* ---------- Cards (main app) ---------- */
+
+.card {
+  display: block;
+  width: 100%;
+  padding: 18px;
+  border-radius: var(--r-lg);
+  background: linear-gradient(180deg, rgba(255, 243, 220, 0.08), rgba(255, 243, 220, 0.045));
+  border: 1px solid var(--cream-10);
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+
+.card-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cream-40);
+}
+.card-note { margin-top: 6px; font-size: 14.5px; color: var(--cream-64); }
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 10px;
+  flex: none;
+}
+.dot--off { background: transparent; border: 2px solid var(--cream-40); }
+.dot--setup { background: transparent; border: 2px solid var(--teal-hi); }
+.dot--linked { background: var(--teal-hi); }
+
+.status-value,
+.account-value {
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.account-value { font-size: 17px; }
+
+.home-hero {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding-top: 4px;
+  isolation: isolate;
+}
+.home-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 50%;
+  width: 220px;
+  height: 180px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(233, 162, 59, 0.2), transparent);
+}
+.owl--home {
+  height: clamp(120px, 20vh, 170px);
+  animation: bob 5.5s ease-in-out infinite;
+}
+.screen--tab > .home-hero + .card { margin-top: 18px; }
+/* Gufo Beta's setup checklist sits right under the owl; hidden (always in Gufo and Gufo Lab), the next card keeps the gap */
+.screen--tab > .home-hero + #home-checklist[hidden] + .card { margin-top: 18px; }
+
+/* ---------- Performance: the linked paper account's own numbers (read-only, never a backtest) ---------- */
+
+.screen--tab > .perf-empty { margin-top: 20px; }
+.perf-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 26px 20px 20px;
+  text-align: center;
+}
+.perf-empty-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: rgba(42, 157, 143, 0.18);
+  color: var(--teal-hi);
+}
+.perf-empty-icon .i { width: 28px; height: 28px; stroke-width: 1.8; }
+.perf-empty-title { margin-top: 4px; font-size: 20px; font-weight: 800; line-height: 1.25; }
+.perf-empty-text { font-size: 16px; line-height: 1.45; color: var(--cream-64); }
+.perf-empty .btn { margin-top: 8px; }
+
+.perf { display: grid; gap: 12px; margin-top: 18px; }
+.perf-kicker {
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cream-40);
+}
+.perf-account {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 16px;
+}
+.perf-account-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: rgba(42, 157, 143, 0.18);
+  color: var(--teal-hi);
+}
+.perf-account-icon .i { width: 24px; height: 24px; stroke-width: 1.9; }
+.perf-account-text { min-width: 0; }
+.perf-account-name { font-size: 18px; font-weight: 800; line-height: 1.3; }
+.perf-account-label { white-space: nowrap; } /* "Alpaca Paper ••BP6L" never splits; the badge may wrap */
+.perf-account-name .badge { margin-left: 4px; }
+.perf-account-sub { margin-top: 3px; font-size: 14.5px; line-height: 1.4; color: var(--cream-64); }
+.perf-account-sub .dot { width: 8px; height: 8px; margin-right: 8px; vertical-align: 1px; }
+
+/* "Updated 8:41 PM" + Refresh */
+.perf-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: -2px;
+}
+.perf-updated { min-width: 0; font-size: 13.5px; line-height: 1.35; color: var(--cream-40); }
+.perf-updated-sub { display: block; }
+.perf-refresh {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px 0 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--cream-24);
+  background: var(--cream-06);
+  color: var(--cream);
+  font-size: 15px;
+  font-weight: 700;
+}
+.perf-refresh .i { width: 18px; height: 18px; stroke-width: 2.2; }
+.perf-refresh .spinner { width: 16px; height: 16px; border-width: 2px; color: var(--mustard); }
+.perf-refresh:active { background: var(--cream-10); }
+.perf-refresh:disabled { cursor: default; opacity: 0.75; }
+
+.perf-body { display: grid; gap: 12px; }
+.perf-body > .card { box-shadow: none; }
+
+/* loading / couldn't load / can't see the account / no trades yet */
+.perf-note {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 16px 18px;
+  border-radius: var(--r-lg);
+  border: 1.5px dashed var(--cream-16);
+  background: rgba(255, 243, 220, 0.03);
+  color: var(--cream-80);
+  font-size: 15.5px;
+  line-height: 1.45;
+}
+.perf-note > .i { width: 24px; height: 24px; color: var(--cream-40); margin-top: 1px; }
+.perf-note > .spinner { margin: 2px 0 0 2px; color: var(--teal-hi); }
+.perf-note--warn { border-style: solid; border-color: rgba(238, 122, 67, 0.4); background: rgba(217, 98, 43, 0.08); }
+.perf-note--warn > .i { color: var(--orange-hi); }
+.perf-note .btn { grid-column: 1 / -1; margin-top: 6px; min-height: 50px; }
+
+/* equity, cash, open P&L, value line */
+.perf-hero {
+  margin-top: 6px;
+  font-size: clamp(34px, 10.6vw, 44px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+/* Build 23: SnapTrade's equity is refreshed about once a day: how old it is, when over 15 minutes. */
+.perf-hero-asof { margin-top: 2px; font-size: 13px; line-height: 1.3; color: var(--cream-40); font-variant-numeric: tabular-nums; }
+.perf-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--cream-10);
+}
+.perf-stat-label { font-size: 13.5px; color: var(--cream-64); }
+.perf-stat-value { margin-top: 2px; font-size: 17px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.is-up { color: var(--teal-hi); }
+.is-down { color: var(--orange-hi); }
+
+.perf-chart { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--cream-10); }
+.perf-chart-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
+.perf-chart-title { font-size: 14.5px; font-weight: 750; color: var(--cream-80); }
+.perf-chart-delta { font-size: 14.5px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.perf-spark { display: block; width: 100%; height: auto; margin-top: 10px; overflow: visible; }
+.perf-chart-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--cream-40);
+  font-variant-numeric: tabular-nums;
+}
+.perf-chart-axis > span:last-child { text-align: right; }
+.perf-chart-date, .perf-chart-value { display: block; }
+.perf-chart-value { color: var(--cream-64); font-weight: 650; }
+.perf-chart-note { margin-top: 6px; font-size: 12.5px; color: var(--cream-40); }
+
+/* open positions, recent trades */
+.perf-list { padding: 4px 18px 6px; }
+.perf-list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0 10px;
+}
+.perf-list-title { font-size: 17px; font-weight: 800; }
+.perf-list-meta { font-size: 13.5px; color: var(--cream-40); white-space: nowrap; }
+.perf-list-empty { padding: 12px 0 14px; border-top: 1px solid var(--cream-10); font-size: 15px; color: var(--cream-64); }
+.perf-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--cream-10);
+}
+.perf-row-main {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-width: 0;
+  font-size: 16.5px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.perf-row-sub { font-size: 13.5px; line-height: 1.35; color: var(--cream-64); font-variant-numeric: tabular-nums; }
+.perf-row-right { text-align: right; font-size: 15.5px; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.perf-row-right.perf-row-sub { font-size: 13.5px; font-weight: 700; }
+.perf-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--cream-80);
+  background: var(--cream-10);
+}
+.perf-pill--filled { color: var(--teal-hi); background: rgba(42, 157, 143, 0.16); }
+.perf-pill--open { color: var(--mustard); background: rgba(233, 162, 59, 0.14); }
+.perf-pill--done { color: var(--cream-40); background: var(--cream-06); }
+.perf-more { width: 100%; margin: 2px 0 6px; border: 0; background: none; }
+.perf-foot { margin-top: 4px; }
+
+/* Build 13: account picker, day P&L, since-start, trade record, account actions */
+.perf-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+.perf-chip {
+  display: grid;
+  min-height: 52px;
+  min-width: 104px;
+  padding: 7px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--cream-16);
+  background: var(--cream-06);
+  color: var(--cream-80);
+  text-align: left;
+  line-height: 1.25;
+}
+.perf-chip[aria-pressed="true"] { border-color: var(--mustard); background: rgba(233, 162, 59, 0.14); color: var(--cream); }
+.perf-chip-num { font-size: 16px; font-weight: 800; letter-spacing: 0.02em; }
+.perf-chip-sub { font-size: 12.5px; color: var(--cream-64); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.perf-chip:active { transform: scale(0.98); }
+.perf-stat-note { margin-top: 2px; font-size: 12px; line-height: 1.3; color: var(--cream-40); }
+.perf-since {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(233, 162, 59, 0.35);
+  background: rgba(233, 162, 59, 0.08);
+}
+.perf-since-value { margin-top: 2px; font-size: 22px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.perf-chart-legend { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12.5px; color: var(--cream-64); font-variant-numeric: tabular-nums; }
+.perf-chart-swatch { width: 18px; border-top: 2px dashed var(--mustard); }
+.perf-totals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 12px;
+  padding: 12px 0 14px;
+  border-top: 1px solid var(--cream-10);
+}
+.perf-list-foot { padding: 10px 0 12px; border-top: 1px solid var(--cream-10); font-size: 12.5px; line-height: 1.4; color: var(--cream-40); }
+.perf-actions { display: grid; gap: 2px; margin-top: 4px; }
+.perf-stop .text-link-em { color: var(--orange-hi); text-decoration-color: rgba(238, 122, 67, 0.45); }
+.btn--compact { min-height: 46px; padding: 10px 18px; font-size: 15.5px; border-radius: 14px; }
+.home-link-another { margin-top: 14px; }
+.btn--danger {
+  color: var(--night-1);
+  background: linear-gradient(180deg, var(--orange-hi), var(--orange));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.btn--danger:active { background: var(--orange); }
+.sheet .notice { margin-top: 14px; }
+
+/* Narrow phones (320px): the account card drops its icon so the name keeps one line */
+@media (max-width: 359px) {
+  .perf-account { grid-template-columns: 1fr; }
+  .perf-account-icon { display: none; }
+}
+
+/* ---------- About ---------- */
+
+.card--how { padding: 20px 18px 22px; }
+.card--how .how-title { font-size: 25px; }
+.card--how .how-lead { font-size: 19px; }
+.card--how .how-list p { font-size: 16px; }
+.card--how .how-headline { font-size: 25px; }
+.card--how .how-subtitle { font-size: 19px; }
+.card--how .how-fine { font-size: 14px; }
+
+.note {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.note .i { color: var(--mustard); margin-top: 1px; }
+.note-title { font-size: 17px; font-weight: 800; line-height: 1.35; }
+.note-text { margin-top: 4px; font-size: 15px; color: var(--cream-64); }
+#replay, #about-setup { margin-top: 20px; }
+/* Gufo Trader (Build 54): About's "See the setup steps" sits just above "Replay the intro" */
+html.is-beta #about-setup + #replay { margin-top: 12px; }
+.about-foot { margin-top: 18px !important; font-style: italic; }
+
+/* ---------- Tab bar ---------- */
+
+.tabbar {
+  flex: none;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  padding: 6px max(8px, var(--safe-left)) calc(6px + var(--safe-bottom)) max(8px, var(--safe-right));
+  background: rgba(24, 16, 42, 0.92);
+  -webkit-backdrop-filter: saturate(150%) blur(18px);
+  backdrop-filter: saturate(150%) blur(18px);
+  border-top: 1px solid var(--cream-10);
+}
+.tab {
+  flex: 1 1 0;
+  max-width: 160px;
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--cream-40);
+  transition: color 0.2s ease;
+}
+.tab-icon {
+  width: 60px;
+  height: 32px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  transition: background-color 0.25s ease;
+}
+.tab-icon .i { width: 24px; height: 24px; }
+.tab-label { font-size: 12px; font-weight: 700; letter-spacing: 0.01em; }
+.tab[aria-current="page"] { color: var(--mustard); }
+.tab[aria-current="page"] .tab-icon { background: rgba(233, 162, 59, 0.15); }
+
+/* ---------- Sheets ---------- */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: rgba(10, 5, 22, 0.62);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+.backdrop.is-open { opacity: 1; }
+
+.sheet {
+  position: fixed;
+  z-index: 11;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100% - var(--safe-top) - 64px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px max(var(--gutter), var(--safe-left)) calc(18px + var(--safe-bottom)) max(var(--gutter), var(--safe-right));
+  border-radius: 28px 28px 0 0;
+  background: linear-gradient(180deg, #382460 0%, #2B1A47 100%);
+  border-top: 1px solid var(--cream-16);
+  box-shadow: 0 -24px 60px rgba(5, 2, 12, 0.5);
+  transform: translateY(105%);
+  transition: transform 0.34s var(--ease);
+}
+.sheet.is-open { transform: none; }
+.sheet-grabber {
+  width: 40px;
+  height: 5px;
+  margin: 0 auto 18px;
+  border-radius: 99px;
+  background: var(--cream-24);
+}
+.sheet-title {
+  margin-top: 12px;
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.sheet-grabber + .sheet-title { margin-top: 0; }
+.sheet-text { margin-top: 8px; font-size: 16.5px; line-height: 1.5; color: var(--cream-80); }
+.sheet-actions { display: grid; gap: 6px; margin-top: 24px; }
+
+.noscript {
+  position: fixed;
+  inset: auto 20px 40px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--night-3);
+  text-align: center;
+}
+
+/* ---------- Bigger screens: keep it phone-shaped ---------- */
+
+@media (min-width: 700px) {
+  .screen { padding-top: 24px; }
+}
+
+/* ---------- Narrow phones (320px) ---------- */
+
+@media (max-width: 359px) {
+  .h1, .how-title { font-size: 27px; }
+  .card { padding: 16px; }
+}
+
+/* ---------- Shorter phones (e.g. iPhone SE 2nd/3rd gen): Welcome fits without scrolling ---------- */
+
+@media (max-height: 700px) {
+  .screen--welcome .invite { padding-top: 16px; }
+}
+
+/* Gufo Trader's How (Build 43) on mid-height phones (e.g. iPhone SE 2/3, 375x667): tighter, so "Sounds good" fits */
+@media (max-height: 760px) {
+  html.is-beta .screen--how .stage { padding-top: 4px; }
+  html.is-beta .screen--how { --how-gap: 20px; }
+  .how-headline { font-size: 27px; }
+  .how-body { padding-top: 20px; }
+  .how-subtitle { font-size: 19px; }
+  .how--beta .how-list { margin-top: 12px; gap: 14px; }
+}
+
+/* ---------- Short phones (e.g. iPhone SE) ---------- */
+
+@media (max-height: 640px) {
+  .title { font-size: 36px; }
+  .h1, .how-title { font-size: 26px; }
+  .how-lead { font-size: 19px; }
+  .link-visual { margin-top: 20px; }
+  .screen--how .how-top::after { width: 72px; height: 88px; }
+  .how-headline { font-size: 24px; }
+  html.is-beta .screen--how { --how-gap: 16px; }
+  .how-body { padding-top: 16px; }
+  .how-subtitle { font-size: 18px; }
+  .how--beta .how-list { margin-top: 10px; gap: 10px; }
+  .how--beta .how-list p { font-size: 15px; line-height: 1.4; }
+  .how-fine { font-size: 13px; line-height: 1.4; margin-top: 4px; }
+  .points { display: none; }
+  .actions, .invite { padding-top: 20px; }
+}
+
+/* ---------- Motion preferences ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* Build 47: the How slide's floating headline stands still (the owl's bob is stopped by the rule above) */
+  html.is-beta .screen--how .how-headline, html.is-beta .screen--how .how-bull, html.is-beta .screen--how .how-groove { animation: none; }
+}
+
+/* ---- "New version is ready, tap to update" banner (borrowed from Let's Cook Together); above everything ---- */
+.update-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2000;
+  width: 100%;
+  padding: calc(11px + env(safe-area-inset-top, 0px)) 16px 11px;
+  border: none;
+  background: var(--mustard);
+  color: var(--night-1);
+  font: 700 14px/1.3 var(--font-ui);
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  -webkit-tap-highlight-color: transparent;
+}
+.update-banner[hidden] { display: none; }
+.update-banner:active { filter: brightness(0.94); }
+.update-banner:disabled { cursor: default; }
+
+/* ---------- Gufo Lab (config.js channel 'lab', set at publish time; app.js marks <html> with .is-lab) ----------
+   .lab-only parts show only in Gufo Lab and .stable-only parts only in Gufo, so Gufo looks exactly as before. */
+html:not(.is-lab) .lab-only { display: none !important; }
+html.is-lab .stable-only { display: none !important; }
+
+/* "Gufo" + a small LAB pill in the header: the same mustard tag as the Gufo Lab icon */
+.lab-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  margin-left: -2px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: var(--mustard);
+  color: var(--night-1);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+/* "Demo" on the Connect step and on the demo sheet */
+.tag--demo {
+  display: flex;
+  width: max-content;
+  margin-bottom: 10px;
+  color: var(--mustard);
+  background: rgba(233, 162, 59, 0.12);
+  border: 1px solid rgba(233, 162, 59, 0.5);
+}
+
+/* Performance: the sample-data banner at the top, and the demo link's hollow mustard dot */
+.perf-sample {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  border: 1.5px solid rgba(233, 162, 59, 0.6);
+  background: rgba(233, 162, 59, 0.14);
+  color: var(--mustard);
+  font-size: 15.5px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.perf-sample .i { flex: none; width: 22px; height: 22px; stroke-width: 2.2; }
+.dot--demo { background: transparent; border: 2px solid var(--mustard); }
+
+/* The demo sheet's stand-in for SnapTrade's portal: a light page, as SnapTrade's own is */
+.demo-portal {
+  margin-top: 18px;
+  padding: 14px 16px 16px;
+  border-radius: 18px;
+  background: #F7F6FA;
+  color: #1B1B24;
+}
+.demo-portal-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.demo-portal-brand { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+.demo-portal-sim {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #E6E3EE;
+  color: #5B5670;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.demo-portal-link {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  max-width: 220px;
+  margin: 16px auto 0;
+}
+.demo-portal-tile {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--night-2);
+}
+.demo-portal-tile img { height: 42px; width: auto; }
+.demo-portal-tile--bank { background: #FFFFFF; border: 1px solid #DCD8E6; color: #1B1B24; }
+.demo-portal-tile--bank .i { width: 26px; height: 26px; stroke-width: 1.8; }
+.demo-portal-dots {
+  height: 3px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, #B9B4C8 0 6px, transparent 6px 11px);
+}
+.demo-portal-line { margin-top: 14px; font-size: 15.5px; line-height: 1.4; text-align: center; }
+.demo-portal-points { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+.demo-portal-points li { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #4A4660; }
+.demo-portal-points .i { width: 18px; height: 18px; stroke-width: 2.2; color: #2A9D8F; }
+
+/* ---------- Gufo Beta (config.js channel 'beta', set at publish time; app.js marks <html> with .is-beta; GG-26) ----------
+   .beta-only parts show only in Gufo Beta and .not-beta parts everywhere else, so Gufo and Gufo Lab look exactly as
+   before. Gufo Beta also shows the .stable-only parts: it is Gufo, with a tester's own paper account. */
+html:not(.is-beta) .beta-only { display: none !important; }
+html.is-beta .not-beta { display: none !important; }
+/* Build 61: Gufo Trader on an Android phone (app.js marks <html> .is-android, the beta build only): .android-only words
+   show and .not-android ones hide (step 1's Alpaca hint, step 4's key page tip, step 5's alert tips). Everywhere else, as
+   before. */
+html:not(.is-android) .android-only { display: none !important; }
+html.is-android .not-android { display: none !important; }
+
+/* Build 54 (Sam, 2026-12-15): no "Gufo" + TRADER logo in the header any more (index.html, .wordmark.not-beta); the
+   BETA pill at the right stays. */
+
+/* The six setup steps: "Step 2 of 6" with six dots, at the top of each */
+.beta-count {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cream-64);
+}
+.beta-dots { display: inline-flex; align-items: center; gap: 5px; }
+.beta-dots i { width: 8px; height: 8px; border-radius: 999px; background: var(--cream-16); }
+.beta-dots i.is-done { background: var(--cream-64); }
+.beta-dots i.is-current { width: 22px; background: var(--mustard); }
+
+/* A step's picture: one big tile, like Connect's */
+.beta-tile {
+  align-self: center;
+  width: 104px;
+  height: 104px;
+  border-radius: 32px;
+  display: grid;
+  place-items: center;
+  background: var(--cream-06);
+  border: 1px solid var(--cream-10);
+  box-shadow: var(--shadow);
+  color: var(--teal-hi);
+}
+.beta-tile .i { width: 46px; height: 46px; stroke-width: 1.7; }
+
+/* What to do in Alpaca: a box like Connect's two steps */
+.beta-box {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--cream-06);
+  border: 1px solid var(--cream-10);
+}
+.beta-box b { font-weight: 800; color: var(--cream); }
+.beta-box .connect-steps-list p, .beta-box-row p { padding-top: 2px; font-size: 16px; line-height: 1.4; color: var(--cream-80); }
+.beta-box-row { display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: start; }
+.beta-box-icon { width: 26px; height: 26px; display: grid; place-items: center; color: var(--mustard); }
+.beta-box-note { margin: 8px 0 0 38px; font-size: 14px; line-height: 1.4; color: var(--cream-64); }
+.beta-box-note--safe {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--cream-10);
+  color: var(--cream-80);
+}
+.beta-box-note--safe .i { width: 18px; height: 18px; margin-top: 1px; color: var(--teal-hi); }
+
+/* Step 4: the keys go from Alpaca straight to the trading engine's page (never through this app) */
+.beta-handoff .link-tile--bank { color: var(--teal-hi); }
+.beta-handoff .link-badge { color: var(--cream-80); }
+/* "Coming soon" while bot-builder's key page doesn't exist yet, and the switched-off button under it */
+.beta-soon {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(233, 162, 59, 0.1);
+  border: 1px solid rgba(233, 162, 59, 0.4);
+  color: var(--mustard);
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.35;
+}
+.beta-soon .i { width: 18px; height: 18px; margin-top: 1px; }
+.btn--soon:disabled {
+  color: var(--cream-40);
+  background: var(--cream-06);
+  border: 1.5px dashed var(--cream-24);
+  box-shadow: none;
+}
+.btn--soon:disabled:active { transform: none; }
+
+/* Step 5: one line about SnapTrade's own page */
+.beta-hint { margin-top: 14px; font-size: 14.5px; line-height: 1.4; color: var(--cream-64); text-align: center; }
+
+/* Home: back to the setup steps */
+.home-setup { margin-top: 12px; }
+
+/* ---------- Gufo Beta setup, Build 30 (Sam, 2026-12-14; split in Build 31): step 2's warning, step 3's link, step 4's
+   key page, step 5's alerts, and the checklist on All set and Home ---------- */
+.beta-box-note--warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--cream-10);
+  color: var(--cream-80);
+}
+.beta-box-note--warn .i { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--mustard); }
+.beta-box-note--safe .i { flex: none; }
+.beta-box-note b { font-weight: 800; color: var(--cream); }
+
+.setup-parts { justify-content: flex-start; gap: 14px; margin-top: 18px; }
+.setup-part {
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--cream-06);
+  border: 1px solid var(--cream-10);
+  min-width: 0;
+}
+.setup-part.is-done { border-color: rgba(79, 195, 179, 0.35); background: rgba(42, 157, 143, 0.1); }
+.setup-part-head { display: flex; align-items: center; gap: 12px; }
+.setup-part-mark {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(233, 162, 59, 0.15);
+  color: var(--mustard);
+  font-size: 15px;
+  font-weight: 800;
+}
+.setup-part-mark .i { display: none; width: 18px; height: 18px; stroke-width: 2.8; }
+.setup-part.is-done .setup-part-mark { background: var(--teal); color: var(--cream); }
+.setup-part.is-done .setup-part-letter { display: none; }
+.setup-part.is-done .setup-part-mark .i { display: block; }
+.setup-part-title { font-size: 18px; line-height: 1.25; font-weight: 800; color: var(--cream); }
+.setup-part-text { margin-top: 10px; font-size: 15px; line-height: 1.45; color: var(--cream-80); }
+.setup-part-hint { margin-top: 8px; font-size: 14.5px; line-height: 1.4; color: var(--cream-64); }
+.setup-part-hint b, .setup-part-small b { font-weight: 800; color: var(--cream); }
+.setup-part-small { margin-top: 10px; font-size: 13.5px; line-height: 1.4; color: var(--cream-64); }
+.setup-part > .btn, .setup-part > .notice, .setup-part > .text-link { margin-top: 14px; }
+.setup-part-status { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 15.5px; font-weight: 700; color: var(--teal-hi); }
+.setup-acct { margin-top: 12px; }
+.setup-acct-line { font-size: 16px; line-height: 1.4; font-weight: 750; color: var(--cream); overflow-wrap: anywhere; }
+.setup-verdict { margin-top: 8px; font-size: 15px; line-height: 1.4; font-weight: 700; color: var(--cream-80); }
+.setup-verdict.is-ok { color: var(--teal-hi); }
+.setup-verdict.is-warn {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(217, 98, 43, 0.1);
+  border: 1px solid rgba(238, 122, 67, 0.4);
+  color: var(--cream);
+  font-weight: 650;
+}
+.setup-steps { margin-top: 12px; }
+.setup-steps p { overflow-wrap: anywhere; }
+.setup-part-actions { display: grid; gap: 10px; margin-top: 14px; }
+.setup-part-actions .text-link { margin-top: -2px; }
+/* Build 55: step 4's key check: "Checking for your keys…" under the button, and the answer's line (its own ✓ in the text) */
+.setup-part-actions .setup-wait { margin-top: 0; text-align: center; }
+.setup-done--status { align-items: flex-start; line-height: 1.4; }
+
+/* Build 31: step 3 (the link) and step 4 (the engine's key page) as their own steps, without part letters */
+.setup-link-hint b { font-weight: 800; color: var(--cream); }
+.setup-link > .setup-part-status, .setup-link > .setup-acct, #beta-part-b > .setup-steps { margin-top: 0; }
+.setup-link > .setup-part-status { font-size: 16px; }
+.setup-link .setup-acct-line { display: flex; align-items: flex-start; gap: 10px; }
+.setup-link .setup-acct-line .i { flex: none; width: 20px; height: 20px; margin-top: 1px; stroke-width: 2.8; color: var(--teal-hi); }
+.setup-link .setup-acct-line span { min-width: 0; }
+.setup-ask { margin-top: 4px; font-size: 16px; font-weight: 750; color: var(--cream); text-align: center; }
+.setup-yesno { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.setup-done { display: flex; align-items: center; gap: 10px; font-size: 15.5px; font-weight: 750; color: var(--teal-hi); }
+.setup-done .i { flex: none; width: 20px; height: 20px; stroke-width: 2.6; }
+
+/* Step 4: trade alerts */
+.setup-alerts .alerts-head { align-items: center; }
+.setup-alerts-label { font-size: 18px; font-weight: 800; color: var(--cream); }
+.setup-alerts > .btn, .setup-alerts > .notice { margin-top: 12px; }
+.setup-alerts .setup-ask { margin-top: 16px; }
+.setup-alerts .setup-yesno { margin-top: 10px; }
+.setup-alerts .setup-done { margin-top: 14px; }
+.setup-tips { margin-top: 12px; font-size: 14.5px; line-height: 1.45; color: var(--cream-80); }
+.setup-tips ul { margin-top: 6px; padding-left: 18px; display: grid; gap: 4px; }
+.setup-tips b { font-weight: 800; color: var(--cream); }
+
+/* The checklist (All set, Home) */
+.setup-checklist-card { margin-top: 20px; padding: 8px 18px 14px; }
+#home-checklist { padding-top: 16px; }
+#home-checklist .setup-checklist { margin-top: 4px; }
+.setup-checklist { list-style: none; padding: 0; }
+.setup-check {
+  display: grid;
+  grid-template-columns: 26px 1fr auto 16px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 0;
+}
+.setup-check-item + .setup-check-item { border-top: 1px solid var(--cream-10); }
+/* Build 40: a row that opens its step (done, or the first one to do) is a button with a chevron; the rows after the
+   first one to do are dimmed and can't be tapped. */
+button.setup-check {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 10px;
+  -webkit-tap-highlight-color: transparent;
+}
+button.setup-check:active > * { opacity: 0.7; }
+button.setup-check:focus-visible { outline-offset: 1px; }
+.setup-check-chev { width: 16px; height: 16px; stroke-width: 2.6; color: var(--cream-40); }
+.setup-check.is-locked { opacity: 0.5; }
+.setup-check-mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--cream-24);
+}
+.setup-check-mark .i { width: 15px; height: 15px; stroke-width: 3; }
+.setup-check.is-done .setup-check-mark { border-color: var(--teal); background: var(--teal); color: var(--cream); }
+.setup-check.is-warn .setup-check-mark { border-color: var(--mustard); color: var(--mustard); }
+.setup-check-label { font-size: 15.5px; font-weight: 700; color: var(--cream); min-width: 0; }
+.setup-check-state { font-size: 14px; font-weight: 750; color: var(--cream-40); white-space: nowrap; }
+.setup-check.is-done .setup-check-state { color: var(--teal-hi); }
+.setup-check.is-warn .setup-check-state { color: var(--mustard); }
+.setup-checklist-note { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--cream-10); font-size: 14.5px; line-height: 1.4; color: var(--cream-80); }
+.setup-finish { margin-top: 12px; }
+
+/* ---------- Trade alerts (gufo-v15): the Home card, and the pulse on the trade an alert points at ---------- */
+.alerts-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.alerts-head .card-label { display: flex; align-items: center; gap: 8px; }
+.alerts-head .tag--demo { display: inline-flex; height: 20px; margin: 0; padding: 0 8px; font-size: 10.5px; letter-spacing: 0.06em; }
+.alerts-state {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--cream-64);
+  background: var(--cream-06);
+  border: 1px solid var(--cream-16);
+}
+.alerts-state.is-on { color: var(--night-1); background: var(--teal-hi); border-color: var(--teal-hi); }
+
+/* GG-22: the Trade alerts switch (Gufo, Sam's own code only). An iOS-style toggle: teal when on. */
+.switch {
+  position: relative;
+  flex: none;
+  width: 51px;
+  height: 31px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cream-24, rgba(255, 243, 220, 0.24));
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #FFF3DC;
+  box-shadow: 0 2px 6px rgba(9, 4, 20, 0.35);
+  transition: transform 0.2s ease;
+}
+.switch[aria-checked="true"] { background: var(--teal-hi); }
+.switch[aria-checked="true"] .switch-knob { transform: translateX(20px); }
+.switch:disabled { cursor: default; opacity: 0.55; }
+.switch[aria-busy="true"] { opacity: 0.7; }
+.switch:focus-visible { outline: 2px solid var(--mustard); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .switch, .switch-knob { transition: none; } }
+.alerts-note {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--cream-06);
+  border: 1px solid var(--cream-16);
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: var(--cream-80);
+}
+.alerts-note.is-warn { background: rgba(217, 98, 43, 0.1); border-color: rgba(238, 122, 67, 0.4); color: var(--cream); }
+.alerts-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+.alerts-actions .btn { flex: 1 1 auto; }
+.alerts-actions .text-link--button { flex: 1 1 100%; min-height: 40px; }
+
+.perf-row { position: relative; }
+.perf-row[tabindex="-1"]:focus { outline: none; } /* focused only to be announced; the pulse is the visual cue */
+.perf-row.is-pulse::before {
+  content: '';
+  position: absolute;
+  inset: 3px -10px;
+  border-radius: 12px;
+  pointer-events: none;
+  animation: trade-pulse 1.25s var(--ease) 3 both;
+}
+@keyframes trade-pulse {
+  0% { background: rgba(243, 181, 80, 0); box-shadow: 0 0 0 0 rgba(243, 181, 80, 0.6); }
+  35% { background: rgba(243, 181, 80, 0.24); box-shadow: 0 0 0 3px rgba(243, 181, 80, 0.75); }
+  100% { background: rgba(243, 181, 80, 0.08); box-shadow: 0 0 0 12px rgba(243, 181, 80, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* No movement: a steady highlight for the same few seconds instead. */
+  .perf-row.is-pulse::before { animation: none; background: rgba(243, 181, 80, 0.14); box-shadow: inset 0 0 0 2px var(--mustard); }
+}
+
+/* GG-23: a trade with a chart. The whole row opens it (Gufo: Sam's real trades; Gufo Lab: its sample trades open the
+   demo); a small mustard "Chart ›" beside the pills says so. Trades with no chart look exactly as before. */
+.perf-row--chart { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.perf-row--chart:active > * { opacity: 0.7; }
+.perf-row--chart:focus { outline: none; }
+.perf-row--chart:focus-visible { outline: 2px solid var(--mustard); outline-offset: 3px; border-radius: 10px; }
+.perf-chart-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-size: 13.5px;
+  font-weight: 750;
+  color: var(--mustard);
+  white-space: nowrap;
+}
+.perf-chart-link .i { width: 16px; height: 16px; stroke-width: 2.4; }
+
+/* ---------- GG-23: the trade chart (chart.js). Gufo Lab's demo card on Performance, and the full-screen "page within
+   a page" over Performance (above the tab bar and sheets, below the update banner), which Gufo (stable) also opens
+   for Sam's real trades. ---------- */
+.tc-open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: center;
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  border-top: 1px solid var(--cream-10);
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+.tc-open:active .perf-row-main, .tc-open:active .tc-open-view { opacity: 0.7; }
+.tc-open-view { display: inline-flex; align-items: center; gap: 2px; font-size: 15px; font-weight: 750; color: var(--mustard); white-space: nowrap; }
+.tc-open-view .i { width: 18px; height: 18px; stroke-width: 2.4; }
+.tc-open-sub { grid-column: 1 / -1; }
+
+.tc {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  color: var(--cream);
+  background:
+    radial-gradient(120% 45% at 50% -10%, rgba(233, 162, 59, 0.12), transparent 62%),
+    linear-gradient(180deg, var(--night-1) 0%, var(--night-2) 100%);
+}
+.tc.is-open { animation: tc-in 0.3s var(--ease) both; }
+@keyframes tc-in {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: none; }
+}
+.tc-top {
+  flex: none;
+  padding: var(--safe-top) max(var(--gutter), var(--safe-right)) 0 max(var(--gutter), var(--safe-left));
+}
+.tc-top-inner { height: 56px; max-width: 900px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tc-tag { margin: 0; }
+.tc-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 max(var(--gutter), var(--safe-right)) calc(14px + var(--safe-bottom)) max(var(--gutter), var(--safe-left));
+}
+/* At least the screen's height (the chart takes what is left), taller on a short screen, which then scrolls. */
+.tc-inner { flex: 1 0 auto; width: 100%; max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.tc-inner > * { flex-shrink: 0; }
+.tc-head { display: grid; gap: 4px; }
+.tc-kicker { font-size: 12.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cream-40); }
+.tc-title { font-size: 21px; font-weight: 800; line-height: 1.25; }
+.tc-result-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; }
+.tc-result { font-size: 27px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.tc-result-sub { font-size: 14px; color: var(--cream-64); }
+.tc-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 4px;
+  border-radius: 15px;
+  border: 1px solid var(--cream-10);
+  background: var(--cream-06);
+}
+.tc-seg-btn {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 50px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: var(--cream-64);
+  line-height: 1.2;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.tc-seg-btn[aria-pressed="true"] { background: var(--mustard); color: var(--night-1); box-shadow: 0 2px 8px rgba(9, 4, 20, 0.3); }
+.tc-seg-btn:disabled { cursor: default; opacity: 0.55; }
+.tc-seg-main { font-size: 15px; font-weight: 800; }
+.tc-seg-sub { font-size: 12.5px; font-weight: 650; }
+.tc-chart-wrap {
+  position: relative;
+  flex: 1 0 320px;
+  min-height: 320px;
+  border-radius: 18px;
+  border: 1px solid var(--cream-10);
+  background: rgba(255, 243, 220, 0.03);
+  overflow: hidden;
+}
+.tc-chart { position: absolute; inset: 8px 0 0 2px; }
+/* Replay: a small pill in the chart's empty top-left corner (above the price range), over the canvas. */
+.tc-replay {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 5px 12px 5px 9px;
+  border: 1px solid var(--cream-16);
+  border-radius: 999px;
+  background: rgba(30, 20, 51, 0.72);
+  color: var(--cream-80);
+  font-size: 13px;
+  font-weight: 750;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.tc-replay .i { width: 15px; height: 15px; stroke-width: 2.4; color: var(--mustard); }
+.tc-replay:active { background: var(--night-3); color: var(--cream); }
+.tc-replay[hidden] { display: none; }
+.tc-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: var(--cream-80);
+}
+.tc-status .spinner { width: 28px; height: 28px; color: var(--teal-hi); }
+.tc-status .i { width: 28px; height: 28px; color: var(--cream-40); }
+.tc-status--error .i { color: var(--orange-hi); }
+.tc-status .btn { width: auto; }
+.tc-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; line-height: 1.3; color: var(--cream-64); }
+.tc-key { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.tc-key-value { color: var(--cream); font-weight: 700; font-variant-numeric: tabular-nums; }
+.tc-swatch { width: 16px; height: 0; border-top: 2px solid var(--cream-40); }
+.tc-swatch--entry { border-top-color: var(--mustard); }
+.tc-swatch--stop { border-top: 2px dashed #F2667A; }
+.tc-swatch--target { border-top: 2px dashed var(--teal-hi); }
+.tc-note { font-size: 14.5px; line-height: 1.45; color: var(--cream-80); }
+.tc-arrow { display: inline-block; margin-right: 5px; font-size: 11px; vertical-align: 1px; }
+.tc-arrow--entry { color: var(--mustard); }
+.tc-arrow--stop { color: #F2667A; }
+.tc-foot { font-size: 12.5px; line-height: 1.4; color: var(--cream-40); }
+.tc-attrib { margin-top: -6px; font-size: 11.5px; line-height: 1.4; color: var(--cream-40); }
+.tc-attrib a { color: var(--cream-64); }
+@media (max-width: 359px) {
+  .tc-title { font-size: 19px; }
+  .tc-result { font-size: 24px; }
+  .tc-seg-main { font-size: 14px; }
+}
+/* ---------- end GG-23 ---------- */
+
+/* Lab's candle-size dev toggle (GG-24): 1m / 2m / 3m / 5m, top right of the chart, clear of the price axis. */
+.tc-tfs { position: absolute; top: 12px; right: 64px; z-index: 3; display: inline-flex; gap: 2px; padding: 3px;
+  border-radius: 999px; background: rgba(30, 20, 51, 0.82); border: 1px solid var(--cream-16); }
+.tc-tf-btn { min-width: 30px; min-height: 26px; padding: 0 6px; border: 0; border-radius: 999px; background: transparent;
+  color: var(--cream-64); font: 700 12px/1 var(--font-ui); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tc-tf-btn[aria-pressed="true"] { background: var(--mustard); color: var(--night-1); }
+
+/* The trade's P&L pops in at the end of the chart's animation (Sam, 12-03). */
+.tc-result { transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 1.5, 0.4, 1); transform-origin: left center; }
+.tc-result.is-pending { opacity: 0; transform: scale(0.8); }
+.tc-result.is-up { color: rgb(96, 214, 140); }
+.tc-result.is-down { color: #F2667A; }
+@media (prefers-reduced-motion: reduce) { .tc-result { transition: none; } }
+
+/* ---------- Gufo Beta, step 3 fills its page (Build 36; Sam, 2026-12-14: "This entire slide just looks kind of empty")
+   ----------
+   Like steps 1 and 2, its content sits centred in the free space: the this-app / your-Alpaca picture (Connect's, smaller
+   gaps), a card with what she'll see here and the view-only promise (or, once linked, her account line), and the
+   Continue hint just over the button. */
+.link-visual--beta { margin: 0; }
+/* Build 53 (Sam, 2026-12-15: "move the Gufo and Alpaca line up a tad so that there is ... the same amount of distance
+   between it and the bottom of the 'It updates each day the Gufo trades' sentence, and between the bottom of it and the
+   top of the 'What you'll see here' section"): the box stays where it was (the free space still splits evenly above
+   and below it) and the picture sits centred in the room above the box. The picture's own box takes half the free
+   space (the ::after spacer the other half) and centres its row (tiles and captions) with --link-gap above and below;
+   --link-gap is half the old margin-top + gap (18 + 16, or 18 + 12 on shorter phones), so with no free space the box
+   is where it was too. */
+.setup-parts--link { --link-gap: 17px; justify-content: flex-start; gap: 0; margin-top: 0; }
+.setup-parts--link::after { content: ''; flex: 1 1 0; }
+.link-visual--beta { flex: 1 0 auto; align-content: center; padding-block: var(--link-gap); }
+.link-visual--beta .link-tile { width: 72px; height: 72px; border-radius: 24px; }
+.link-visual--beta .link-tile img { height: 56px; }
+/* Build 53: the groovy bank (img/bank-groovy.svg) is wider than the owl, so a little shorter for the same weight */
+.link-visual--beta .link-tile img.link-bank { height: 48px; }
+/* and while the 4x gate is red (Build 52), its tile's border is red, not teal */
+.link-visual.is-linked.is-red .link-tile--bank { border-color: rgba(242, 102, 122, 0.55); }
+.link-visual--beta .link-tile--bank .i { width: 32px; height: 32px; }
+.link-visual--beta .link-line { margin-top: 35px; }
+.setup-see-label {
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cream-64);
+}
+.setup-see-list { list-style: none; padding: 0; margin-top: 10px; display: grid; gap: 10px; }
+.setup-see-list li { display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: center; }
+.setup-see-list .how-icon { width: 32px; height: 32px; border-radius: 11px; }
+.setup-see-list .how-icon .i { width: 18px; height: 18px; }
+.setup-see-list p { font-size: 15.5px; line-height: 1.35; font-weight: 650; color: var(--cream); }
+.setup-link > .notice { margin: 0 0 14px; }
+/* checking, or linked: the status or account line first, then the list under a rule */
+.setup-link > .setup-part-status:not([hidden]) ~ .setup-see,
+.setup-link > .setup-acct:not([hidden]) ~ .setup-see { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--cream-10); }
+.setup-link.is-done > .setup-acct:not([hidden]) ~ .setup-see { border-top-color: rgba(79, 195, 179, 0.25); }
+/* Build 52: linked but short of 4x, the box turns red (a cross for the check), with the fix in Alpaca; Next is held */
+.setup-part.is-red { border-color: rgba(242, 102, 122, 0.55); background: rgba(217, 74, 92, 0.12); }
+.setup-link .setup-acct-line .i--bad { display: none; }
+.setup-link.is-red .setup-acct-line .i--ok { display: none; }
+.setup-link.is-red .setup-acct-line .i--bad { display: block; color: var(--red-hi); }
+.setup-link.is-red > .setup-acct:not([hidden]) ~ .setup-see { border-top-color: rgba(242, 102, 122, 0.3); }
+.setup-verdict.is-bad { color: var(--red-hi); font-weight: 750; }
+.setup-fix { margin-top: 8px; font-size: 14.5px; line-height: 1.45; color: var(--cream-80); }
+.setup-fix b { font-weight: 800; color: var(--cream); }
+.btn.is-held, .btn.is-held:active {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+  background: linear-gradient(180deg, var(--mustard-hi), var(--mustard));
+}
+.setup-link-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(233, 162, 59, 0.1);
+  border: 1px solid rgba(233, 162, 59, 0.35);
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: var(--cream-80);
+}
+.setup-link-hint .i { width: 18px; height: 18px; margin-top: 1px; color: var(--mustard); }
+@media (max-height: 700px) {
+  .setup-parts--link { --link-gap: 15px; }
+  .link-visual--beta .link-tile { width: 60px; height: 60px; border-radius: 20px; }
+  .link-visual--beta .link-tile img { height: 46px; }
+  .link-visual--beta .link-tile img.link-bank { height: 40px; }
+  .link-visual--beta .link-tile--bank .i { width: 28px; height: 28px; }
+  .link-visual--beta .link-line { margin-top: 29px; }
+  .link-visual--beta .link-badge { width: 34px; height: 34px; }
+}
+
+/* ---------- Gufo Trader, Build 56 (Sam, DECISIONS 2026-12-16 10:21) ----------
+   The owner's "Invite page" button at the top left of the first slide (index.html #invite-page; app.js shows it for
+   Sam's own code only) and its full-screen sheet with the QR code (#sheet-invite); Home's "Unlink this account". */
+
+.invite-page-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  margin-left: -4px;
+  padding: 0 13px 0 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--cream-24);
+  background: var(--cream-06);
+  color: var(--cream);
+  font-size: 13.5px;
+  font-weight: 750;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.invite-page-btn .i { width: 18px; height: 18px; stroke-width: 2.2; color: var(--mustard); }
+.invite-page-btn:active { background: var(--cream-10); }
+
+.sheet--full {
+  top: 0;
+  height: 100%;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  padding-top: calc(10px + var(--safe-top));
+  border-top: 0;
+  border-radius: 0;
+}
+.invite-sheet {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 0 8px;
+  text-align: center;
+}
+.invite-sheet .sheet-title { margin-top: 0; }
+.invite-qr {
+  width: min(76vw, 320px, 44vh);
+  aspect-ratio: 1 / 1;
+  margin-top: 22px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #FFFFFF;
+  color: var(--night-1);
+  box-shadow: 0 14px 40px rgba(5, 2, 12, 0.45), 0 0 0 6px rgba(233, 162, 59, 0.2);
+}
+.invite-qr svg { display: block; width: 100%; height: 100%; }
+.invite-qr .spinner { width: 34px; height: 34px; border-width: 3px; }
+.invite-qr.is-error { background: var(--cream-06); border: 1.5px dashed var(--cream-24); box-shadow: none; }
+.invite-qr-say {
+  max-width: 300px;
+  margin-top: 22px;
+  font-size: 19px;
+  font-weight: 750;
+  line-height: 1.35;
+  color: var(--cream);
+  text-wrap: balance;
+}
+.invite-qr-note { margin-top: 8px; font-size: 14.5px; color: var(--cream-64); }
+.invite-sheet .notice { margin-top: 18px; }
+
+/* Gufo Trader, Build 57: step 4's key page inside the app (app.js openKeyPanel; Sam's own code only). Edge to edge: a
+   slim bar (title, Close), the key page's frame filling the rest, and a footer for "Trouble?" that also keeps the
+   frame clear of the home indicator. The frame scrolls inside itself (iOS 13+); its host is the fallback scroller. */
+.sheet--panel {
+  max-width: none;
+  padding: 0;
+  overflow: hidden;
+  background: var(--night-1);
+}
+.keypanel-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(8px + var(--safe-top)) max(var(--gutter), var(--safe-right)) 10px max(var(--gutter), var(--safe-left));
+  background: linear-gradient(180deg, #382460 0%, #2B1A47 100%);
+  border-bottom: 1px solid var(--cream-10);
+}
+.keypanel-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.keypanel-title:focus { outline: none; }
+.keypanel-close { flex: none; width: auto; min-width: 92px; min-height: 44px; padding: 8px 16px; }
+.keypanel-frame {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.keypanel-frame iframe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+.keypanel-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--cream-64);
+}
+.keypanel-frame.is-loaded .keypanel-loading { display: none; }
+.keypanel-foot {
+  flex: none;
+  padding: 4px max(var(--gutter), var(--safe-right)) calc(4px + var(--safe-bottom)) max(var(--gutter), var(--safe-left));
+  background: var(--night-2);
+  border-top: 1px solid var(--cream-10);
+}
+.keypanel-foot .text-link { margin-top: 0; font-size: 14.5px; }
+
+.home-unlink { margin-top: 18px; }
+.home-unlink .text-link-em { color: var(--cream-64); text-decoration-color: var(--cream-24); font-weight: 650; }
